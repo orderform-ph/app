@@ -53,6 +53,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#673ab7}
 .who{font-size:13px;color:#444;margin:5px 0;line-height:1.4}
 .it{margin:5px 0;white-space:pre-wrap}
 .meta{font-size:14px;margin-bottom:6px}
+.itl{margin:7px 0;padding-left:8px;border-left:3px solid #d1c4e9}
+.itl select,.ist{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;min-height:40px;font-weight:bold;margin-top:3px}
+td .itl{margin:0 0 6px;padding-left:0;border-left:0}
+.shoptb .ist{max-width:260px;display:block}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .f label{font-size:12px;color:#555;display:block}
 .f .full{grid-column:1/3}
@@ -125,6 +129,9 @@ button{touch-action:manipulation}
 .eh{padding-top:calc(10px + env(safe-area-inset-top))}
 .tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .ed.igs{background:#ad1457}
+.fx{border:2px solid #ad1457;border-radius:8px;padding:10px;margin-top:8px;background:#fff}
+.fx label{font-size:13px;color:#555}
+.fx input{width:100%;padding:10px;border:1px solid #bbb;border-radius:6px;background:#fff2cc;min-height:44px;margin-top:3px}
 .set{background:#fff;border-radius:8px;padding:12px;margin-bottom:10px}
 .set h3{margin:0 0 8px;font-size:16px;color:#4527a0}
 .set input{width:100%;padding:10px;border:1px solid #bbb;border-radius:6px;background:#fff2cc;min-height:42px}
@@ -165,14 +172,14 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '10.0';
+var APP_V = '11.0';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
 function pass() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
 function setPass(v) { try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch (e) {} }
 function newRid() { var a = new Uint8Array(12), s = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
-var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5 };   // the script does these only once, also when they are sent again
+var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5, appFixIg: 5 };   // the script does these only once, also when they are sent again
 function whenVisible(ms, then) {
   setTimeout(function () {
     if (!document.hidden) { then(); return; }
@@ -205,7 +212,7 @@ var google = { script: { get run() {
   var ok = function () {}, fail = function () {}, me = {
     withSuccessHandler: function (f) { ok = f; return me; }, withFailureHandler: function (f) { fail = f; return me; }
   };
-  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appSave', 'appDelete', 'appProfit', 'appShipActual', 'appForms', 'appSendCopy', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
+  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appSave', 'appDelete', 'appProfit', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
     me[fn] = function () { send(fn, [].slice.call(arguments), ok, fail); };
   });
   return me;
@@ -235,7 +242,9 @@ function load(d) {
   D.st.forEach(function (s, k) { COL[s] = D.colors[k] || '#fff'; });
   O = D.o.map(function (r) {
     var o = { no: r[0], b: r[1], cust: r[2], name: r[3], phone: r[4], addr: r[5], inv: r[6], paid: r[7], owes: r[8], ship: r[9], box: r[10],
-      st: r[11] || (fromOk(r[1]) ? D.st[0] : ''), st0: r[11], tn: r[12], rc: r[13], fix: r[14], items: D.i[r[0]] || [] };
+      st: r[11] || (fromOk(r[1]) ? D.st[0] : ''), st0: r[11], tn: r[12], rc: r[13], fix: r[14] };
+    // items: [qty, item, CAD each, brand, status, Items row]
+    o.items = (D.i[r[0]] || []).map(function (x) { x = x.slice(); x[4] = x[4] || o.st; return x; });
     o.full = o.inv > 0 && o.owes <= 0;
     o.txt = (o.no + ' #' + o.no + ' ' + o.cust + ' ' + o.name + ' ' + o.phone + ' ' + o.addr + ' ' + o.rc + ' ' + o.tn + ' ' +
       o.items.map(function (x) { return x[1] + ' ' + x[3]; }).join(' ')).toLowerCase();
@@ -249,6 +258,7 @@ function load(d) {
   sel.innerHTML = BS.map(function (b) { return '<option value="' + b + '">' + bName(b) + '</option>'; }).join('');
   sel.value = S.b;
   S.sig = JSON.stringify([D.o, D.i]);
+  if (!S.sh) S.sh = D.st[0];
 }
 function byNo(no) { for (var i = 0; i < O.length; i++) if (O[i].no === no) return O[i]; return null; }
 
@@ -278,6 +288,17 @@ function stSelect(o) {
   return '<select class="st" data-no="' + o.no + '" style="background:' + (COL[o.st] || '#fff') + '">' +
     D.st.map(function (s) { return '<option' + (s === o.st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
 }
+// one status box for each item (an order with one item: the box of the order)
+function itSelect(o, k) {
+  var x = o.items[k];
+  return '<select class="ist" data-no="' + o.no + '" data-k="' + k + '" aria-label="Status of ' + esc(x[1]) + '" style="background:' + (COL[x[4]] || '#fff') + '">' +
+    D.st.map(function (s) { return '<option' + (s === x[4] ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
+}
+function many(o) { return o.items.length > 1 && !!o.st; }
+function itemsHtml(o) {
+  return many(o) ? o.items.map(function (x, k) { return '<div class="itl">' + esc(x[0] + ' x ' + x[1]) + itSelect(o, k) + '</div>'; }).join('') : '<div class="it">' + esc(itemsTxt(o)) + '</div>';
+}
+function hasSt(o, s) { return o.items.length ? o.items.some(function (x) { return x[4] === s; }) : o.st === s; }
 function inp(o, f) {
   return '<input class="tx" data-f="' + f + '" data-no="' + o.no + '" value="' + esc(f === 'rc' ? o.rc : o.tn) + '" autocomplete="off" enterkeyhint="done">';
 }
@@ -288,26 +309,26 @@ function card(o) {
   return '<div class="card' + (o.full ? '' : ' owe') + (S.sel[o.no] ? ' picked' : '') + '">' +
     '<div class="h">' + pick(o) + '<span>#' + o.no + ' ' + esc(o.cust) + (S.q ? ' <span class="mute">(' + esc(bName(o.b)) + ')</span>' : '') + '</span><span class="paid">' + paidHtml(o) + '</span></div>' +
     '<div class="who">' + esc(o.name) + ' &middot; ' + esc(o.phone) + '<br>' + esc(o.addr) + '</div>' +
-    '<div class="it">' + esc(itemsTxt(o)) + '</div>' +
+    itemsHtml(o) +
     '<div class="meta">Shipping: ' + esc(shipTxt(o).replace('\n', ' ')) + ' &middot; Total <b>' + n0(o.inv) + '</b></div>' +
-    '<div class="f"><div class="full"><label>Order status</label>' + stSelect(o) + '</div>' +
+    '<div class="f">' + (many(o) ? '' : '<div class="full"><label>Status</label>' + stSelect(o) + '</div>') +
     '<div><label>Receipt / order no.</label>' + inp(o, 'rc') + '</div><div><label>Tracking no.</label>' + inp(o, 'tn') + '</div></div>' + edBtn(o) + '</div>';
 }
 function sheetTable(list) {
   var h = '<table class="sheet"><tr><th></th><th>Order #</th><th>Username</th><th>Receiver name</th><th>Contact number</th><th>Address</th><th>Orders</th>' +
-    '<th>Shipping fee</th><th>Total (PHP)</th><th>Paid?</th><th style="min-width:150px">Order status</th><th style="min-width:130px">Receipt / order no.</th><th style="min-width:120px">Tracking no.</th></tr>';
+    '<th>Shipping fee</th><th>Total (PHP)</th><th>Paid?</th><th style="min-width:170px">Status</th><th style="min-width:130px">Receipt / order no.</th><th style="min-width:120px">Tracking no.</th></tr>';
   list.forEach(function (o) {
     h += '<tr' + (S.sel[o.no] ? ' style="outline:3px solid #673ab7"' : '') + '><td>' + pick(o) + '</td><td><b>' + o.no + '</b>' + (S.q ? '<br><span class="mute">' + esc(bName(o.b)) + '</span>' : '') +
       (fromOk(o.b) ? '<br><button class="ed" data-no="' + o.no + '">Open</button>' : '') +
       '</td><td><b>' + esc(o.cust) + '</b></td><td>' + esc(o.name) + '</td><td>' + esc(o.phone) + '</td><td class="pre">' + esc(o.addr) + '</td><td class="pre">' + esc(itemsTxt(o)) +
-      '</td><td class="pre">' + esc(shipTxt(o)) + '</td><td class="n">' + n0(o.inv) + '</td><td>' + paidHtml(o) + '</td><td>' + stSelect(o) + '</td><td>' + inp(o, 'rc') + '</td><td>' + inp(o, 'tn') + '</td></tr>';
+      '</td><td class="pre">' + esc(shipTxt(o)) + '</td><td class="n">' + n0(o.inv) + '</td><td>' + paidHtml(o) + '</td><td>' + (many(o) ? itemsHtml(o) : stSelect(o)) + '</td><td>' + inp(o, 'rc') + '</td><td>' + inp(o, 'tn') + '</td></tr>';
   });
   return h + '</table>';
 }
 function orderList(list) {
   if (!list.length) return '<div class="sum">No orders.</div>';
   var all = list.every(function (o) { return S.sel[o.no]; });
-  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' (to change the status of many at once)</label>' +
+  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' (to change the status of many orders at once, all their items)</label>' +
     (wide() ? sheetTable(list) : list.map(card).join(''));
 }
 function resBox() {
@@ -322,7 +343,7 @@ var NAV = [
   ['shop', 'Shopping', '<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>'],
   ['menu', 'More', '<path d="M4 7h16M4 12h16M4 17h16"/>']];
 var MENU = [['owe', 'Who owes', 'Orders that are not fully paid'], ['profit', 'Profit', 'Profit of each order, and the real shipping cost'],
-  ['all', 'All batches', 'Totals of every batch'], ['copies', 'Instagram copies', 'Send a customer their order form copy again'], ['more', 'Settings', 'Tax, forex, print, sign out']];
+  ['all', 'All batches', 'Totals of every batch'], ['copies', 'Instagram copies', 'Fix a wrong username, or send the order form copy again'], ['more', 'Settings', 'Tax, forex, print, sign out']];
 var SHOWN = [];
 function draw() {
   if (!D) return;
@@ -342,31 +363,42 @@ function draw() {
   } else if (S.v === 'orders') {
     var c = {}, pcs = {}, cost = 0, ni = 0, inv = 0, owed = 0, np = 0;
     inB.forEach(function (o) {
-      inv += o.inv; owed += Math.max(o.owes, 0); if (!o.full) np++; if (o.st) c[o.st] = (c[o.st] || 0) + 1;
-      o.items.forEach(function (x) { ni++; pcs[x[3]] = (pcs[x[3]] || 0) + (Number(x[0]) || 0); cost += x[2] * (Number(x[0]) || 0); });
+      inv += o.inv; owed += Math.max(o.owes, 0); if (!o.full) np++; if (o.st && !o.items.length) c[o.st] = (c[o.st] || 0) + 1;
+      o.items.forEach(function (x) { ni++; if (x[4]) c[x[4]] = (c[x[4]] || 0) + 1; pcs[x[3]] = (pcs[x[3]] || 0) + (Number(x[0]) || 0); cost += x[2] * (Number(x[0]) || 0); });
     });
-    var list = inB.filter(function (o) { return !S.st || o.st === S.st; }).sort(function (a, b) { return a.no - b.no; });
+    var list = inB.filter(function (o) { return !S.st || hasSt(o, S.st); }).sort(function (a, b) { return a.no - b.no; });
     SHOWN = list;
     h += '<div class="sum"><div><span class="k">' + (isSea(S.b) ? 'SEA box' : 'Batch #') + '</span><b>' + esc(isSea(S.b) ? S.b : S.b) + '</b></div>' +
       '<div><span class="k">Orders</span>' + inB.length + ' order(s), ' + ni + ' item(s). Total ' + n0(inv) + ', still owed <span class="' + (owed > 0 ? 'red' : 'grn') + '">' + n0(owed) + '</span></div>' +
       '<div><span class="k">Pieces</span>' + Object.keys(pcs).sort().map(function (k) { return esc(k) + ' ' + pcs[k]; }).join('  |  ') + '</div>' +
       '<div><span class="k">Store cost</span>CAD ' + n2(cost) + ' before tax, ' + n2(cost * D.tax) + ' with ' + Math.round((D.tax - 1) * 100) + '% tax</div>' +
-      '<div><span class="k">Order status</span>' + (np ? '<span class="red">(not fully paid: ' + np + ')</span>' : '') + '</div>' +
-      '<div class="chips"><span data-s="" style="background:#eee"' + (S.st ? '' : ' class="on"') + '>All ' + inB.length + '</span>' +
+      '<div><span class="k">Item status</span>' + (np ? '<span class="red">(orders not fully paid: ' + np + ')</span>' : '') + '</div>' +
+      '<div class="chips"><span data-s="" style="background:#eee"' + (S.st ? '' : ' class="on"') + '>All</span>' +
       D.st.filter(function (s) { return c[s]; }).map(function (s) {
         return '<span data-s="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.st === s ? ' class="on"' : '') + '>' + esc(s) + ' ' + c[s] + '</span>';
       }).join('') + '</div></div>';
     out.innerHTML = h + orderList(list);
   } else if (S.v === 'shop') {
-    var rows = [];
-    inB.forEach(function (o) { if (o.st !== D.st[0]) return; o.items.forEach(function (x) { rows.push([x[3], x[0], x[1], o.cust, x[2], o.full, o.owes]); }); });
+    var c2 = {}, rows = [];
+    inB.forEach(function (o) {
+      o.items.forEach(function (x, k) {
+        if (!x[4]) return;
+        c2[x[4]] = (c2[x[4]] || 0) + 1;
+        if (x[4] === S.sh) rows.push([x[3], x[0], x[1], o.cust, x[2], o.full, o.owes, o, k]);
+      });
+    });
+    var buy = S.sh === D.st[0];
     rows.sort(function (a, b) { var A = a[0] === 'Other' ? 'zzz' : a[0].toLowerCase(), B = b[0] === 'Other' ? 'zzz' : b[0].toLowerCase(); return A < B ? -1 : A > B ? 1 : 0; });
     var tot = rows.reduce(function (s, r) { return s + r[4] * (Number(r[1]) || 0); }, 0);
     var nUnpaid = rows.filter(function (r) { return !r[5]; }).length;
-    out.innerHTML = h + '<div class="sum"><b>SHOPPING LIST (by brand), ' + esc(bName(S.b)) + '</b> - still to buy: ' + rows.length + ' item(s). CAD ' + n2(tot) + ' before tax.' + (nUnpaid ? '<br><span class="red">RED = order not fully paid yet (' + nUnpaid + ' item(s))</span>' : '') + '</div>' +
-      (rows.length ? '<table><tr><th>Brand</th><th>Qty</th><th>Item [customer]</th><th>CAD each</th></tr>' + rows.map(function (r) {
-        return '<tr' + (r[5] ? '' : ' class="unpaid"') + '><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + esc(r[2]) + '  [' + esc(r[3]) + ']' + (r[5] ? '' : ' <b>' + (r[6] > 0 ? 'OWES ' + n0(r[6]) : 'NOT PAID') + '</b>') + '</td><td class="n">' + (r[4] ? n2(r[4]) : '') + '</td></tr>';
-      }).join('') + '</table>' : '<div class="sum">Nothing left to buy in this batch.</div>');
+    out.innerHTML = h + '<div class="sum"><b>SHOPPING LIST (by brand), ' + esc(bName(S.b)) + '</b> - ' + (buy ? 'still to buy' : esc(S.sh)) + ': ' + rows.length + ' item(s). CAD ' + n2(tot) + ' before tax.' + (nUnpaid ? '<br><span class="red">RED = order not fully paid yet (' + nUnpaid + ' item(s))</span>' : '') +
+      '<br><span class="mute">Bought it? Change its status here: it leaves this list. Tap a status below to see those items.</span><div class="chips">' +
+      D.st.filter(function (s) { return c2[s] || s === D.st[0]; }).map(function (s) {
+        return '<span data-sh="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.sh === s ? ' class="on"' : '') + '>' + esc(s) + ' ' + (c2[s] || 0) + '</span>';
+      }).join('') + '</div></div>' +
+      (rows.length ? '<table class="shoptb"><tr><th>Brand</th><th>Qty</th><th>Item [customer]</th><th>CAD each</th></tr>' + rows.map(function (r) {
+        return '<tr' + (r[5] ? '' : ' class="unpaid"') + '><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + esc(r[2]) + '  [' + esc(r[3]) + ']' + (r[5] ? '' : ' <b>' + (r[6] > 0 ? 'OWES ' + n0(r[6]) : 'NOT PAID') + '</b>') + itSelect(r[7], r[8]) + '</td><td class="n">' + (r[4] ? n2(r[4]) : '') + '</td></tr>';
+      }).join('') + '</table>' : '<div class="sum">' + (buy ? 'Nothing left to buy in this batch.' : 'No items.') + '</div>');
   } else if (S.v === 'owe') {
     var ow = O.filter(function (o) { return fromOk(o.b) && o.owes > 0; }).sort(function (a, b) { return cmpB(a.b, b.b) || a.no - b.no; });
     SHOWN = ow;
@@ -415,10 +447,11 @@ function waitHtml() {
   return '<div class="sum"><b>WAITING ORDER FORMS: ' + W.length + '</b><br>The customer sent the order form, but there is no order yet. Tap <b>Make the order</b>, add the items, then SAVE ORDER.</div>' +
     W.map(function (f) {
       return '<div class="card wt"><div class="h">' + esc(f[1]) + (f[6] ? ' <span class="mute" style="font-weight:normal">sent ' + esc(f[6]) + '</span>' : '') + '</div>' +
-        '<div class="who">' + esc(f[2]) + (f[3] ? '  |  ' + esc(f[3]) : '') + '<br>' + esc(f[4]) + (f[5] ? '<br>Bank: ' + esc(f[5]) : '') + '</div>' +
+        '<div class="who">' + esc(f[2]) + (f[3] ? '  |  ' + esc(f[3]) : '') + '<br>' + esc(f[4]) + (f[5] ? '<br>Bank: ' + esc(f[5]) : '') + '</div>' + (f[7] ? noCopyHtml() : '') +
         '<button class="ed" data-wform="' + esc(f[0]) + '">Make the order</button></div>';
     }).join('');
 }
+function noCopyHtml() { return '<div class="red">The Instagram copy was NOT sent.</div><button class="ed igs" data-go="copies">Fix the username or send again</button>'; }
 function openFromForm(row) {
   showEdLoading('New order');
   refLoad(function () {
@@ -491,9 +524,12 @@ function toast(msg, err) {
   clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, err ? 8000 : 4500);
 }
 function save(changes) {
-  changes.forEach(function (c) { var o = byNo(c.no); if (o) { if (c.f === 'st') o.st = c.v; else o[c.f] = c.v; } });
+  changes.forEach(function (c) { var o = byNo(c.no); if (o) { 
+    if (c.f === 'st') { o.st = c.v; o.items.forEach(function (x) { x[4] = c.v; }); }
+    else if (c.f === 'ist') { o.items.forEach(function (x) { if (x[5] === c.r) x[4] = c.v; }); }
+    else o[c.f] = c.v; } });
   S.busy++;
-  toast('Saving ' + (changes.length > 1 ? changes.length + ' orders' : '') + '...');
+  toast('Saving ' + (changes.length > 1 ? changes.length + ' orders' : 'the change') + '...');
   google.script.run.withSuccessHandler(function (r) {
     S.busy--;
     toast(r.msg, !r.ok);
@@ -539,7 +575,7 @@ document.addEventListener('focusout', function () { setTimeout(function () { if 
 // =====================================================================
 // ORDER SCREEN: new order, or open / change an order
 // =====================================================================
-function blankLine() { return { qty: '1', brand: '', product: '', cad: '', mk: '' }; }
+function blankLine() { return { qty: '1', brand: '', product: '', cad: '', mk: '', st: D.st[0] }; }
 function blankPay() { return { id: 0, date: '', via: '', notes: '', amt: '', chk: '' }; }
 function refLoad(then) {
   google.script.run.withSuccessHandler(function (r) { R = r; then(); })
@@ -547,14 +583,14 @@ function refLoad(then) {
 }
 function newE() {
   return { no: 0, batch: S.b ? String(S.b) : '', cust: '', name: '', phone: '', addr: '', bank: '', formRow: 0,
-    lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], st: '', rc: '', tn: '', dirty: false };
+    lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], rc: '', tn: '', dirty: false };
 }
 function openNew() {
   showEdLoading('New order');
   refLoad(function () {
     W = R.forms;
     E = { no: 0, batch: S.b ? String(S.b) : '', cust: '', name: '', phone: '', addr: '', bank: '', formRow: 0,
-      lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], st: '', rc: '', tn: '', dirty: false };
+      lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], rc: '', tn: '', dirty: false };
     edDraw();
   });
 }
@@ -567,12 +603,12 @@ function openOrder(no) {
     var o = ord.o;
     E = { no: o.no, batch: String(o.batch), cust: o.cust, name: o.name, phone: o.phone, addr: o.addr, bank: o.bank, formRow: 0, date: o.date, total0: o.total,
       lines: o.lines.map(function (L) {
-        var x = { qty: s(L.qty), brand: L.brand, product: L.product, cad: s(L.cad), mk: s(L.mk) };
+        var x = { qty: s(L.qty), brand: L.brand, product: L.product, cad: s(L.cad), mk: s(L.mk), st: L.st || D.st[0] };
         if (typeof L.php === 'number' && typeof L.sub === 'number') { x.keep = { php: L.php, sub: L.sub, k: x.qty + '|' + x.cad + '|' + x.mk }; }
         return x;
       }),
       box: o.box, shipCad: s(o.shipCad), shipPhp: '', pays: o.pays.map(function (p) { return { id: p.id, date: p.date, via: p.via, notes: p.notes, amt: s(p.amt), chk: p.chk }; }),
-      st: o.st, rc: o.rc, tn: o.tn, dirty: false };
+      rc: o.rc, tn: o.tn, dirty: false };
     if (typeof o.shipPhp === 'number' && o.shipPhp > 0) {
       if (!(num(E.shipCad) > 0)) E.shipCad = String(r2(o.shipPhp / R.forex));
       if (r100(num(E.shipCad) * R.forex) !== o.shipPhp) E.shipPhp = String(o.shipPhp);
@@ -656,7 +692,8 @@ function edDraw() {
       '<div><label>Qty</label><input data-k="lines.' + i + '.qty" value="' + esc(L.qty) + '" inputmode="numeric"></div>' +
       '<div class="full"><label>Product name</label><input data-k="lines.' + i + '.product" value="' + esc(L.product) + '" list="dl-p' + i + '" autocomplete="off"></div>' +
       '<div><label>CAD price (each)</label><input data-k="lines.' + i + '.cad" value="' + esc(L.cad) + '" inputmode="decimal"></div>' +
-      '<div><label>Markup (PHP each)</label><input data-k="lines.' + i + '.mk" value="' + esc(L.mk) + '" inputmode="decimal"></div></div>' +
+      '<div><label>Markup (PHP each)</label><input data-k="lines.' + i + '.mk" value="' + esc(L.mk) + '" inputmode="decimal"></div>' +
+      '<div class="full"><label>Status of this item</label><select class="lst" data-k="lines.' + i + '.st" style="font-weight:bold;background:' + (COL[L.st] || '#fff2cc') + '">' + opt(R.st, L.st) + '</select></div></div>' +
       '<div class="calc" id="calc' + i + '"></div><datalist id="dl-p' + i + '">' + prodOpts(L.brand) + '</datalist></div>';
   });
   if (E.lines.length < R.maxLines) h += '<button class="add" id="addline">+ Add item</button>';
@@ -681,8 +718,8 @@ function edDraw() {
   if (E.pays.length < R.maxPays) h += '<button class="add" id="addpay">+ Add payment</button>';
   h += '<div class="tot" style="font-size:15px;margin-top:8px"><span>Paid</span><span id="tpaid"></span></div><div class="tot" style="font-size:15px"><span>Balance</span><span id="tbal"></span></div></div>';
   // status
-  h += '<div class="sec"><h3>Order status</h3><div class="g">' +
-    '<div class="full"><label>Order status</label><select data-k="st">' + opt(R.st, E.st, '(none yet)') + '</select></div>' +
+  h += '<div class="sec"><h3>Receipt and tracking</h3><div class="g">' +
+    (E.lines.length > 1 ? '<div class="full"><label>Same status for ALL items (or set each item above)</label><select id="allst">' + opt(R.st, '', 'choose...') + '</select></div>' : '') +
     fld('Receipt / order no.', 'rc', E.rc) + fld('Tracking no.', 'tn', E.tn) + '</div><div class="mute" id="sthint"></div></div>';
   h += '</div><div class="ebar">' + (isNew ? '' : '<button class="del" id="edel">Delete</button>') + '<button class="sv" id="esave">SAVE ORDER</button><button class="cl" id="ecl2">Close</button></div>';
   h += '<datalist id="dl-cust">' + R.forms.map(function (f) { return '<option value="FORM: ' + esc(f[1]) + DASH + esc(f[2]) + '">'; }).join('') +
@@ -716,7 +753,8 @@ function calc() {
   document.getElementById('tpaid').textContent = 'PHP ' + n2(t.paid);
   document.getElementById('tbal').innerHTML = t.paid <= 0 ? '<span class="red">NOT PAID ' + n2(t.bal) + '</span>' : t.bal > 0 ? '<span class="red">owes ' + n2(t.bal) + '</span>' : t.bal === 0 ? '<span class="grn">FULLY PAID</span>' : '<span class="red">OVERPAID by ' + n2(-t.bal) + '</span>';
   var stH = document.getElementById('sthint');
-  if (stH) stH.innerHTML = R.ask[E.st] && !String(E.rc).trim() ? 'Type ' + esc(R.ask[E.st]) + ' in Receipt / order no.' : (!E.st && t.total > 0 && t.paid >= t.total ? 'Fully paid with no status: it is saved as "' + esc(R.st[0]) + '".' : '');
+  var ask = E.lines.map(function (L) { return R.ask[L.st]; }).filter(Boolean)[0];
+  if (stH) stH.innerHTML = ask && !String(E.rc).trim() ? 'Type ' + esc(ask) + ' in Receipt / order no.' : '';
 }
 // a customer who already has an order that is not shipped or still owes
 function orderHint() {
@@ -761,11 +799,11 @@ function custPicked(v) {
 function payload() {
   return { no: E.no, batch: E.batch, cust: E.cust, name: E.name, phone: E.phone, addr: E.addr, bank: E.bank, formRow: E.formRow,
     lines: E.lines.map(function (L) {
-      var x = { qty: L.qty, brand: L.brand, product: L.product, cad: L.cad, mk: L.mk };
+      var x = { qty: L.qty, brand: L.brand, product: L.product, cad: L.cad, mk: L.mk, st: L.st };
       if (L.keep && L.keep.k === L.qty + '|' + L.cad + '|' + L.mk) { x.php = L.keep.php; x.sub = L.keep.sub; }
       return x;
     }),
-    box: E.box, shipCad: E.shipCad, shipPhp: E.shipPhp, pays: E.pays, st: E.st, rc: E.rc, tn: E.tn };
+    box: E.box, shipCad: E.shipCad, shipPhp: E.shipPhp, pays: E.pays, rc: E.rc, tn: E.tn };
 }
 function emsg(t) {
   var m = document.getElementById('emsg'); if (!m) return;
@@ -817,6 +855,8 @@ ed.addEventListener('input', function (e) {
   calc();
 });
 ed.addEventListener('change', function (e) {
+  if (e.target.id === 'allst' && E && e.target.value) { var all = e.target.value; E.lines.forEach(function (L) { L.st = all; }); E.dirty = true; edDraw(); return; }
+  if (e.target.classList.contains('lst')) e.target.style.background = COL[e.target.value] || '#fff2cc';
   var k = e.target.getAttribute('data-k'); if (!k || !E) return;
   setK(k, e.target.value); E.dirty = true;
   if (k === 'cust') custPicked(e.target.value);
@@ -856,11 +896,17 @@ function go(v) {
   if (v === 'wait') getWaiting();
   if (v === 'copies') getCopies();
   if (v === 'more') getWaiting();
+  if (v === 'shop' && S.sh !== D.st[0]) { S.sh = D.st[0]; draw(); }
 };
 document.getElementById('out').addEventListener('click', function (e) {
   if (e.target.id === 'resx') { S.res = null; draw(); return; }
   var ig = e.target.closest('button[data-ig]');
   if (ig) { sendCopy(Number(ig.getAttribute('data-ig'))); return; }
+  var fx = e.target.closest('button[data-fx]');
+  if (fx) { openFix(Number(fx.getAttribute('data-fx'))); return; }
+  if (e.target.id === 'fxsend') { saveFix(true); return; }
+  if (e.target.id === 'fxsave') { saveFix(false); return; }
+  if (e.target.id === 'fxno') { FX = null; draw(); return; }
   var gb = e.target.closest('button[data-go]');
   if (gb) { go(gb.getAttribute('data-go')); return; }
   if (e.target.id === 'ratesave') { saveRates(); return; }
@@ -873,6 +919,7 @@ document.getElementById('out').addEventListener('click', function (e) {
   var eb = e.target.closest('button.ed[data-no]');
   if (eb) { openOrder(Number(eb.getAttribute('data-no'))); return; }
   var chip = e.target.closest('.chips span');
+  if (chip && chip.hasAttribute('data-sh')) { S.sh = chip.getAttribute('data-sh'); draw(); return; }
   if (chip) { S.st = chip.getAttribute('data-s'); draw(); return; }
   var tr = e.target.closest('tr[data-b]');
   if (tr) { S.b = pB(tr.getAttribute('data-b')); document.getElementById('b').value = S.b; S.v = 'orders'; S.st = ''; draw(); window.scrollTo(0, 0); }
@@ -882,6 +929,10 @@ document.getElementById('out').addEventListener('change', function (e) {
   if (t.id === 'selall') { SHOWN.forEach(function (o) { S.sel[o.no] = t.checked; }); draw(); return; }
   if (t.classList.contains('pick')) { S.sel[no] = t.checked; draw(); return; }
   if (t.classList.contains('st')) { t.style.background = COL[t.value] || '#fff'; save([{ no: no, f: 'st', v: t.value }]); t.blur(); return; }
+  if (t.classList.contains('ist')) {
+    var o1 = byNo(no), x1 = o1 && o1.items[Number(t.getAttribute('data-k'))]; if (!x1) return;
+    t.style.background = COL[t.value] || '#fff'; save([{ no: no, f: 'ist', r: x1[5], n: x1[1], v: t.value }]); t.blur(); return;
+  }
   if (t.classList.contains('tx')) { save([{ no: no, f: t.getAttribute('data-f'), v: t.value }]); return; }
   if (t.classList.contains('act')) {
     var v = String(t.value).trim();
@@ -893,6 +944,7 @@ document.getElementById('out').addEventListener('change', function (e) {
   }
 });
 document.getElementById('out').addEventListener('input', function (e) {
+  if (e.target.id === 'fxv' && FX) FX.v = e.target.value;
   if (e.target.id === 'rtax') RT.tax = e.target.value;
   if (e.target.id === 'rfx') RT.forex = e.target.value;
 });
@@ -919,20 +971,44 @@ function getCopies() {
 }
 function copiesHtml() {
   if (!C) return '<div class="sum">Loading order forms...</div>';
-  return '<div class="sum"><b>INSTAGRAM COPIES</b> (newest ' + C.length + ' order forms)<br>Send a customer the copy of their order form again.<br><span class="mute">Instagram allows this only when the customer sent us a message in the last 24 hours.</span></div>' +
+  return '<div class="sum"><b>INSTAGRAM COPIES</b> (newest ' + C.length + ' order forms)<br>Send a customer the copy of their order form again. Wrong username? Tap <b>Fix the username</b>.<br><span class="mute">Instagram allows this only when the customer sent us a message in the last 24 hours.</span></div>' +
     C.map(function (f, i) {
       var ok = /^sent/i.test(f[5]);
       return '<div class="card' + (ok ? '' : ' owe') + '"><div class="h"><span>' + esc(f[1]) + (f[3] ? ' <span class="mute" style="font-weight:normal">form sent ' + esc(f[3]) + '</span>' : '') + '</span></div>' +
         '<div class="who">' + esc(f[2]) + (f[4] ? ' &middot; ' + esc(f[4]) : '') + '<br>Instagram copy: <span class="' + (ok ? 'grn' : 'red') + '">' + esc(f[5] || 'not sent') + '</span></div>' +
-        '<button class="ed igs" data-ig="' + i + '">Send the copy again</button></div>';
+        (FX && FX.row === f[0] ? '<div class="fx"><label>Correct Instagram username</label><input id="fxv" value="' + esc(FX.v) + '" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">' +
+          '<button class="ed igs" id="fxsend">Save and send the copy</button><button class="ed" id="fxsave">Save only</button><button class="ed" id="fxno" style="background:#5e6b75">Cancel</button></div>' :
+          '<button class="ed igs" data-ig="' + i + '">Send the copy again</button><button class="ed" data-fx="' + i + '">Fix the username</button>') + '</div>';
     }).join('');
+}
+// a wrong username: correct it on the order form (and on its order), then send the copy
+var FX = null;   // { row, ig, name, v }
+function openFix(i) {
+  var f = C && C[i]; if (!f || S.sending) return;
+  FX = { row: f[0], ig: f[1], name: f[2], v: f[1] }; draw();
+  var el = document.getElementById('fxv'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+function hideToast() { document.getElementById('toast').style.display = 'none'; }
+function saveFix(copy) {
+  if (!FX || S.sending) return;
+  var me = FX, to = String(me.v).trim().replace(/^@+/, '');
+  if (!to || to.toLowerCase() === me.ig.toLowerCase()) { toast('Type the correct username first.', true); return; }
+  if (!confirm('Change ' + me.ig + ' to ' + to + (copy ? ' and send the copy to ' + to + ' on Instagram' : '') + '?')) return;
+  S.sending = true; toast('Saving...');
+  google.script.run.withSuccessHandler(function (r) {
+    S.sending = false; hideToast(); if (r.ok) FX = null; if (r.forms) C = r.forms;
+    S.res = { msg: r.msg, err: !r.ok || (copy && r.sent === false) }; getWaiting();
+    if (r.data) load(r.data);
+    draw(); window.scrollTo(0, 0);
+  }).withFailureHandler(function (e) { S.sending = false; toast('NOT SURE IT WAS SAVED. ' + e.message, true); FX = null; getCopies(); })
+    .appFixIg({ row: me.row, ig: me.ig, name: me.name, to: to, send: copy }, { rid: newRid() });
 }
 function sendCopy(i) {
   var f = C && C[i]; if (!f || S.sending) return;
   if (!confirm('Send the order form copy to ' + f[1] + ' (' + f[2] + ') on Instagram now?')) return;
   S.sending = true; toast('Sending to ' + f[1] + '...');
   google.script.run.withSuccessHandler(function (r) {
-    S.sending = false; if (r.forms) C = r.forms; S.res = { msg: r.msg, err: !r.ok }; draw(); window.scrollTo(0, 0);
+    S.sending = false; hideToast(); if (r.forms) C = r.forms; S.res = { msg: r.msg, err: !r.ok }; draw(); window.scrollTo(0, 0);
   }).withFailureHandler(function (e) { S.sending = false; toast('NOT SURE IT WAS SENT. ' + e.message, true); getCopies(); })
     .appSendCopy({ row: f[0], ig: f[1], name: f[2] }, { rid: newRid() });
 }
