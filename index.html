@@ -172,7 +172,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '11.0';
+var APP_V = '12.0';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
@@ -189,13 +189,13 @@ function whenVisible(ms, then) {
 function send(fn, args, ok, fail, n) {
   n = n || 0;
   var tok = pass(), done = false, ac = window.AbortController ? new AbortController() : null;
-  var timer = setTimeout(function () { if (ac) ac.abort(); lost(); }, 90000);
+  var timer = setTimeout(function () { if (ac) ac.abort(); lost(); }, 45000);
   function lost() {
     if (done) return; done = true; clearTimeout(timer);
     if (n + 1 < (TRIES[fn] || 2)) { whenVisible(1500 * (n + 1), function () { send(fn, args, ok, fail, n + 1); }); return; }
     fail(new Error('No connection. Check the internet, then try again.'));
   }
-  fetch(API, { method: 'POST', body: JSON.stringify({ action: 'app', fn: fn, args: args, token: tok, test: TEST, again: n > 0 }), signal: ac ? ac.signal : undefined, credentials: 'omit' })
+  fetch(API, { method: 'POST', body: JSON.stringify({ action: 'app', fn: fn, args: args, token: tok, test: TEST, again: n > 0 }), signal: ac ? ac.signal : undefined, credentials: 'omit', keepalive: fn === 'appTidy' })
     .then(function (r) { return r.text(); })
     .then(function (t) {
       if (done) return;
@@ -212,16 +212,16 @@ var google = { script: { get run() {
   var ok = function () {}, fail = function () {}, me = {
     withSuccessHandler: function (f) { ok = f; return me; }, withFailureHandler: function (f) { fail = f; return me; }
   };
-  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appSave', 'appDelete', 'appProfit', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
+  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appOrders', 'appTidy', 'appSave', 'appDelete', 'appProfit', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
     me[fn] = function () { send(fn, [].slice.call(arguments), ok, fail); };
   });
   return me;
 } } };
 var D = null;
 var O = [], BS = [], COL = {};
-var S = { b: 0, v: 'orders', q: '', st: '', sel: {}, busy: 0, pending: null, sig: '', okAt: Date.now(), res: null };
-var POLL_MS = 20000;
-var R = null;      // lists for the order screen (appRef)
+var S = { b: 0, v: 'orders', q: '', st: '', sel: {}, busy: 0, pending: null, sig: '', chg: 0, saving: false, pn: 0, pOk: 0, polling: false, opn: 0, last: 0, tidyBad: 0, okAt: Date.now(), res: null };
+var POLL_MS = 40000;
+var R = null, RN = null;   // lists for the order screen (appRef); RN = newer lists that came while an order was open
 var E = null;      // the order being typed or changed
 var P = null;      // PROFIT rows
 var DASH = ' ' + String.fromCharCode(8212) + ' ', PESO = String.fromCharCode(8369);
@@ -257,9 +257,11 @@ function load(d) {
   var sel = document.getElementById('b');
   sel.innerHTML = BS.map(function (b) { return '<option value="' + b + '">' + bName(b) + '</option>'; }).join('');
   sel.value = S.b;
-  S.sig = JSON.stringify([D.o, D.i]);
+  S.sig = sigOf(D);
+  readyCheck(); keep();
   if (!S.sh) S.sh = D.st[0];
 }
+function sigOf(d) { return JSON.stringify([d.o, d.i, d.tax, d.from, d.st, d.colors]); }
 function byNo(no) { for (var i = 0; i < O.length; i++) if (O[i].no === no) return O[i]; return null; }
 
 // ---------- pieces of the page ----------
@@ -434,13 +436,7 @@ function draw() {
 
 // ---------- WAITING ORDER FORMS (sent by customers, not an order yet) ----------
 var W = null;   // waiting forms: [row, ig, name, phone, addr, bank, sent]
-function getWaiting() {
-  google.script.run.withSuccessHandler(function (r) {
-    W = (r && r.forms) || [];
-    if (!E) R = r;
-    if (!editing()) draw();
-  }).withFailureHandler(function () {}).appRef();
-}
+function getWaiting() { need('ref'); bg(); }
 function waitHtml() {
   if (!W) return '<div class="sum">Loading waiting order forms...</div>';
   if (!W.length) return '<div class="sum"><b>WAITING ORDER FORMS</b><br>None. Every order form is already an order.</div>';
@@ -453,14 +449,15 @@ function waitHtml() {
 }
 function noCopyHtml() { return '<div class="red">The Instagram copy was NOT sent.</div><button class="ed igs" data-go="copies">Fix the username or send again</button>'; }
 function openFromForm(row) {
+  function hit() { return R && R.forms.filter(function (x) { return String(x[0]) === String(row); })[0]; }
+  function go2(f) { E = newE(); useForm(f); E.dirty = false; }
+  if (hit()) { S.opn++; E = null; showEd(); go2(hit()); need('ref'); bg(); return; }   // the fresh list is checked behind it (setRef)
   showEdLoading('New order');
+  var id = S.opn;
   refLoad(function () {
-    W = R.forms;
-    var f = R.forms.filter(function (x) { return String(x[0]) === String(row); })[0];
-    if (!f) { closeEd(true); toast('This order form is already an order.', true); draw(); return; }
-    E = newE();
-    useForm(f);
-    E.dirty = false;
+    if (id !== S.opn) return;
+    if (!hit()) { closeEd(true); toast('This order form is already an order.', true); draw(); return; }
+    go2(hit());
   });
 }
 
@@ -523,23 +520,45 @@ function toast(msg, err) {
   t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block';
   clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, err ? 8000 : 4500);
 }
+// What was changed shows at once. The changes are sent one request at a time: what is changed while a save is running
+// goes together in the next one (they would only wait for each other).
+var SQ = [], SBAD = [];
 function save(changes) {
-  changes.forEach(function (c) { var o = byNo(c.no); if (o) { 
-    if (c.f === 'st') { o.st = c.v; o.items.forEach(function (x) { x[4] = c.v; }); }
-    else if (c.f === 'ist') { o.items.forEach(function (x) { if (x[5] === c.r) x[4] = c.v; }); }
+  changes.forEach(function (c) { var o = byNo(c.no); if (o) {
+    delete READY[c.no];
+    if (c.f === 'st') { o.st = o.st0 = c.v; o.items.forEach(function (x) { x[4] = c.v; }); }
+    else if (c.f === 'ist') {
+      o.items.forEach(function (x) { if (x[5] === c.r) x[4] = c.v; });
+      o.st = o.st0 = D.st[Math.min.apply(null, o.items.map(function (x) { return Math.max(D.st.indexOf(x[4]), 0); }))];
+    }
     else o[c.f] = c.v; } });
-  S.busy++;
-  toast('Saving ' + (changes.length > 1 ? changes.length + ' orders' : 'the change') + '...');
-  google.script.run.withSuccessHandler(function (r) {
-    S.busy--;
-    toast(r.msg, !r.ok);
-    apply(r.data, true);
-  }).withFailureHandler(function (e) {
-    S.busy--;
-    toast('NOT SAVED: ' + (e && e.message ? e.message : e), true);
-    poll(true);
-  }).viewSave(changes);
+  SQ = SQ.concat(changes);
+  changed(); S.pending = null;
+  toast('Saving...');
+  setTimeout(function () { if (!editing()) draw(); }, 60);
+  sendSaves();
 }
+function sendSaves() {
+  if (S.saving || !SQ.length) return;
+  var now = SQ.splice(0, 400);
+  S.saving = true; S.busy++;
+  function done() { S.saving = false; S.busy--; changed(); }
+  google.script.run.withSuccessHandler(function (r) {
+    done();
+    if (!r.ok || / NOT saved\.$/.test(r.msg)) SBAD.push(r.msg);
+    need('tidy');
+    if (SQ.length) { sendSaves(); return; }
+    toast(SBAD.length ? SBAD.join('\n') : r.msg, SBAD.length > 0); SBAD = [];
+    if (!(E && E.saving)) apply(r.data, true);   // an order is being saved: its answer brings a newer list
+  }).withFailureHandler(function (e) {
+    done();
+    SBAD.push('NOT SAVED: ' + (e && e.message ? e.message : e));
+    if (SQ.length) { sendSaves(); return; }
+    toast(SBAD.join('\n'), true); SBAD = [];
+    poll(true);
+  }).viewSave(now, true);
+}
+function changed() { S.chg++; S.last = Date.now(); }   // an answer that was asked before this moment is too old to show
 
 // ---------- live data ----------
 function editing() {
@@ -551,13 +570,24 @@ function apply(d, force) {
   S.okAt = Date.now(); liveTxt();
   if (S.busy || editing()) { S.pending = d; return; }
   S.pending = null;
-  var sig = JSON.stringify([d.o, d.i]);
-  if (!force && sig === S.sig) { D.at = d.at; return; }
+  if (!force && sigOf(d) === S.sig) { D.at = d.at; return; }
   load(d); draw();
 }
 function poll(force) {
   if (!D || !pass() || (document.hidden && !force)) return;
-  google.script.run.withSuccessHandler(function (d) { apply(d, force); }).withFailureHandler(function () {
+  if (S.saving || SQ.length || (E && E.saving) || (S.polling && !force)) return;
+  var chg = S.chg, id = ++S.pn;
+  S.polling = true;
+  google.script.run.withSuccessHandler(function (d) {
+    if (id === S.pn) S.polling = false;
+    if (chg !== S.chg || id < S.pOk) return;   // something was saved meanwhile, or a newer list is already here
+    S.pOk = id;
+    if (S.old) { S.old = false; if (d.cur !== D.cur && S.b === D.cur) S.b = 0; }
+    if (d.later) need('tidy');
+    apply(d, force);
+  }).withFailureHandler(function () {
+    if (id === S.pn) S.polling = false;
+    if (S.old) { S.old = false; liveTxt(); toast('No connection. This is the last list this phone had. Check the internet.', true); }
     document.querySelector('#live .dot').className = 'dot off';
   }).viewPoll();
   if (S.v === 'profit' && !E) getProfit();
@@ -565,11 +595,65 @@ function poll(force) {
 function liveTxt() {
   if (!D) return;
   var s = Math.round((Date.now() - S.okAt) / 1000), el = document.getElementById('live');
-  el.innerHTML = '<span class="dot' + (s > 70 ? ' off' : '') + '"></span>' + (s > 70 ? 'Not live (' + Math.round(s / 60) + ' min)' : 'Live');
+  if (S.old) { el.innerHTML = '<span class="dot off"></span>Updating...'; return; }
+  el.innerHTML = '<span class="dot' + (s > 100 ? ' off' : '') + '"></span>' + (s > 100 ? 'Not live (' + Math.round(s / 60) + ' min)' : 'Live');
 }
-setInterval(poll, POLL_MS);
+setInterval(function () { poll(); }, POLL_MS);
+
+// ---------- work that nobody waits for (one at a time, only when nothing is being saved) ----------
+var NEED = {}, bgBusy = false, READY = {};   // READY: orders that open at once (order # -> the order)
+function need(what) { NEED[what] = true; }
+function bg(now) {
+  if (bgBusy || S.saving || SQ.length || (E && E.saving) || !D || (document.hidden && !now)) return;
+  var chg = S.chg, quiet = Date.now() - S.last, what = '';
+  if (now) what = NEED.tidy ? 'tidy' : '';
+  else if (NEED.ref) what = 'ref';
+  else if (NEED.orders && quiet > 1500) what = 'orders';
+  else if (NEED.tidy && !E && quiet > 8000) what = 'tidy';
+  if (!what) return;
+  NEED[what] = false; bgBusy = true;
+  var run = google.script.run.withSuccessHandler(function (r) {
+    bgBusy = false; if (what === 'tidy') S.tidyBad = 0;
+    if (what === 'ref') { if (chg !== S.chg) need('ref'); else setRef(r); }
+    if (what === 'orders') { if (chg !== S.chg) need('orders'); else READY = r || {}; }
+    if (what === 'tidy' && r && !r.ok) { S.last = Date.now(); need('tidy'); }
+    bg();
+  }).withFailureHandler(function () { bgBusy = false; S.last = Date.now(); if (what === 'tidy' && ++S.tidyBad < 3) need('tidy'); });
+  if (what === 'ref') run.appRef();
+  if (what === 'orders') run.appOrders();
+  if (what === 'tidy') run.appTidy();
+}
+setInterval(function () { bg(); }, 1000);
+document.addEventListener('visibilitychange', function () { if (document.hidden) bg(true); });
+// after the list changed: an order that is not the same any more is not "ready"
+var SEEN = {};
+function readyCheck() {
+  var was = SEEN, diff = false; SEEN = {};
+  D.o.forEach(function (r) {
+    if (!fromOk(r[1])) return;
+    var k = JSON.stringify([r, D.i[r[0]]]); SEEN[r[0]] = k;
+    if (was[r[0]] !== k) { delete READY[r[0]]; diff = true; }
+  });
+  if (diff) need('orders');
+}
+// new lists: the open order screen keeps the forms it was drawn with (its buttons count on them)
+function refSig() { return R ? JSON.stringify([W, R.tax, R.forex]) : ''; }
+function setRef(r) {
+  var was = refSig();
+  W = r.forms;
+  if (!E || !R) { R = r; RN = null; }
+  else {
+    RN = r;
+    var m = {}; Object.keys(r).forEach(function (k) { m[k] = r[k]; }); m.forms = R.forms; R = m;
+    calc();
+    if (E.formRow && !E.saving && !r.forms.some(function (f) { return f[0] === E.formRow && f[1] === E.formIg; }))
+      emsg('CHECK FIRST: this order form is already an order (saved a moment ago, or on another phone). Close this screen and look in Orders.');
+  }
+  keep();
+  if (was !== refSig() && !editing()) draw();
+}
 setInterval(liveTxt, 5000);
-document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { S.polling = false; poll(); } });
 document.addEventListener('focusout', function () { setTimeout(function () { if (S.pending && !editing() && !S.busy) apply(S.pending, true); }, 300); });
 
 // =====================================================================
@@ -578,58 +662,89 @@ document.addEventListener('focusout', function () { setTimeout(function () { if 
 function blankLine() { return { qty: '1', brand: '', product: '', cad: '', mk: '', st: D.st[0] }; }
 function blankPay() { return { id: 0, date: '', via: '', notes: '', amt: '', chk: '' }; }
 function refLoad(then) {
-  google.script.run.withSuccessHandler(function (r) { R = r; then(); })
-    .withFailureHandler(function (e) { closeEd(true); toast('Could not open: ' + (e && e.message ? e.message : e), true); }).appRef();
+  var id = S.opn;
+  google.script.run.withSuccessHandler(function (r) { R = r; W = r.forms; then(); })
+    .withFailureHandler(function (e) { if (id !== S.opn) return; closeEd(true); toast('Could not open: ' + (e && e.message ? e.message : e), true); }).appRef();
 }
 function newE() {
   return { no: 0, batch: S.b ? String(S.b) : '', cust: '', name: '', phone: '', addr: '', bank: '', formRow: 0,
     lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], rc: '', tn: '', dirty: false };
 }
 function openNew() {
+  need('ref');
+  if (R) { S.opn++; E = null; showEd(); E = newE(); edDraw(); bg(); return; }
   showEdLoading('New order');
-  refLoad(function () {
-    W = R.forms;
-    E = { no: 0, batch: S.b ? String(S.b) : '', cust: '', name: '', phone: '', addr: '', bank: '', formRow: 0,
-      lines: [blankLine()], box: '', shipCad: '', shipPhp: '', pays: [], rc: '', tn: '', dirty: false };
-    edDraw();
-  });
+  var id = S.opn;
+  refLoad(function () { if (id !== S.opn) return; W = R.forms; E = newE(); edDraw(); });
 }
-function openOrder(no) {
-  showEdLoading('Order #' + no);
-  var got = 0, ord = null;
-  function both() {
-    if (++got < 2) return;
-    if (!ord.ok) { closeEd(true); toast(ord.msg, true); return; }
-    var o = ord.o;
-    E = { no: o.no, batch: String(o.batch), cust: o.cust, name: o.name, phone: o.phone, addr: o.addr, bank: o.bank, formRow: 0, date: o.date, total0: o.total,
-      lines: o.lines.map(function (L) {
-        var x = { qty: s(L.qty), brand: L.brand, product: L.product, cad: s(L.cad), mk: s(L.mk), st: L.st || D.st[0] };
-        if (typeof L.php === 'number' && typeof L.sub === 'number') { x.keep = { php: L.php, sub: L.sub, k: x.qty + '|' + x.cad + '|' + x.mk }; }
-        return x;
-      }),
-      box: o.box, shipCad: s(o.shipCad), shipPhp: '', pays: o.pays.map(function (p) { return { id: p.id, date: p.date, via: p.via, notes: p.notes, amt: s(p.amt), chk: p.chk }; }),
-      rc: o.rc, tn: o.tn, dirty: false };
-    if (typeof o.shipPhp === 'number' && o.shipPhp > 0) {
-      if (!(num(E.shipCad) > 0)) E.shipCad = String(r2(o.shipPhp / R.forex));
-      if (r100(num(E.shipCad) * R.forex) !== o.shipPhp) E.shipPhp = String(o.shipPhp);
-    }
-    if (!E.lines.length) E.lines.push(blankLine());
-    edDraw();
-  }
+// an order of the list -> what the order screen shows
+function orderE(o) {
   function s(v) { return v === '' || v == null ? '' : String(v); }
-  refLoad(both);
+  var e = { no: o.no, batch: String(o.batch), cust: o.cust, name: o.name, phone: o.phone, addr: o.addr, bank: o.bank, formRow: 0, date: o.date, total0: o.total,
+    lines: o.lines.map(function (L) {
+      var x = { qty: s(L.qty), brand: L.brand, product: L.product, cad: s(L.cad), mk: s(L.mk), st: L.st || D.st[0] };
+      if (typeof L.php === 'number' && typeof L.sub === 'number') { x.keep = { php: L.php, sub: L.sub, k: x.qty + '|' + x.cad + '|' + x.mk }; }
+      return x;
+    }),
+    box: o.box, shipCad: s(o.shipCad), shipPhp: '', pays: o.pays.map(function (p) { return { id: p.id, date: p.date, via: p.via, notes: p.notes, amt: s(p.amt), chk: p.chk }; }),
+    rc: o.rc, tn: o.tn, dirty: false };
+  if (typeof o.shipPhp === 'number' && o.shipPhp > 0) {
+    if (!(num(e.shipCad) > 0)) e.shipCad = String(r2(o.shipPhp / R.forex));
+    if (r100(num(e.shipCad) * R.forex) !== o.shipPhp) e.shipPhp = String(o.shipPhp);
+  }
+  if (!e.lines.length) e.lines.push(blankLine());
+  return e;
+}
+// Opens at once when the order is ready on the phone. The sheet is asked too: SAVE waits for that answer (E.check),
+// so an order that was changed somewhere else is never saved over.
+function openOrder(no) {
+  var ready = R && !SQ.length && !S.saving ? READY[no] : null;
+  if (ready) {
+    S.opn++; E = null; showEd();
+    E = orderE(ready); E.src = JSON.stringify(ready); E.check = 'wait';
+    edDraw(); checkOrder(E); return;
+  }
+  showEdLoading('Order #' + no);
+  var id = S.opn, ord = null;
+  function both() {
+    if (!R || !ord || id !== S.opn) return;
+    if (!ord.ok) { closeEd(true); toast(ord.msg, true); return; }
+    E = orderE(ord.o); E.src = JSON.stringify(ord.o); READY[no] = ord.o; edDraw();
+  }
+  if (!R) refLoad(both);
   google.script.run.withSuccessHandler(function (r) { ord = r; both(); })
-    .withFailureHandler(function (e) { ord = { ok: false, msg: 'Could not open: ' + (e && e.message ? e.message : e) }; both(); }).appOrder(no);
+    .withFailureHandler(function (e) { if (id === S.opn) { closeEd(true); toast('Could not open: ' + (e && e.message ? e.message : e), true); } }).appOrder(no);
+}
+function checkOrder(e) {
+  e.check = 'wait';
+  google.script.run.withSuccessHandler(function (r) {
+    if (E !== e) return;
+    if (r.ok && JSON.stringify(r.o) === e.src) { e.check = ''; if (e.go) { e.go = false; edSave(); } return; }
+    delete READY[e.no];
+    if (r.ok && !e.dirty) { READY[e.no] = r.o; E = orderE(r.o); E.src = JSON.stringify(r.o); edDraw(); if (e.go) emsg('NOT SAVED YET. This order was changed somewhere else a moment ago. It is loaded again: look at it, then save.'); return; }
+    e.check = r.ok ? 'NOT SAVED. This order was changed somewhere else a moment ago. Close it, open it again, then make your change.' : r.msg;
+    e.go = false; waitSave(false); emsg(e.check);
+  }).withFailureHandler(function (er) {
+    if (E !== e) return;
+    e.check = 'again';
+    if (e.go) { e.go = false; waitSave(false); emsg('NOT SAVED. ' + (er && er.message ? er.message : er) + '\nWhat you typed is still here. Tap SAVE ORDER again.'); }
+  }).appOrder(e.no);
+}
+function waitSave(on) {
+  var bar = document.querySelector('#ed .ebar'), b = document.getElementById('esave'); if (!bar || !b) return;
+  if (on) bar.classList.add('busy'); else bar.classList.remove('busy');
+  b.textContent = on ? 'Saving...' : 'SAVE ORDER';
 }
 function showEdLoading(t) {
-  var ed = document.getElementById('ed');
-  ed.innerHTML = '<div class="eh">' + esc(t) + '<button id="ecl">Close</button></div><div class="ebox"><div class="sec">Loading...</div></div>';
-  ed.className = 'open'; document.body.className = 'noscroll'; E = null;
+  S.opn++; E = null; showEd();
+  document.getElementById('ed').innerHTML = '<div class="eh">' + esc(t) + '<button id="ecl">Close</button></div><div class="ebox"><div class="sec">Loading...</div></div>';
 }
+function showEd() { var ed = document.getElementById('ed'); ed.innerHTML = ''; ed.className = 'open'; document.body.className = 'noscroll'; }
 function closeEd(force) {
   if (!force && E && E.saving) { toast('Still saving. Please wait.'); return; }
   if (!force && E && E.dirty && !confirm('Close WITHOUT saving? What you typed here will be lost.')) return;
-  E = null;
+  E = null; S.opn++;   // S.opn: an order that is still loading does not open any more
+  if (RN) { R = RN; RN = null; }
   var ed = document.getElementById('ed'); ed.className = ''; ed.innerHTML = ''; document.body.className = '';
   if (S.pending) apply(S.pending, true);
 }
@@ -773,7 +888,7 @@ function setK(k, v) {
   if (p.length === 1) E[k] = v; else E[p[0]][Number(p[1])][p[2]] = v;
 }
 function useForm(f) {
-  E.formRow = f[0]; E.cust = f[1]; E.name = f[2]; E.phone = f[3]; E.addr = f[4]; if (f[5]) E.bank = f[5];
+  E.formRow = f[0]; E.formIg = f[1]; E.cust = f[1]; E.name = f[2]; E.phone = f[3]; E.addr = f[4]; if (f[5]) E.bank = f[5];
   E.dirty = true; edDraw();
 }
 function custPicked(v) {
@@ -812,6 +927,10 @@ function emsg(t) {
 }
 function edSave() {
   if (parseB(E.batch) === null) { emsg('NOT SAVED. Batch: type a number like 34, or SEA 1, SEA 2...'); return; }
+  if (E.check === 'wait') { E.go = true; waitSave(true); return; }                       // the sheet is still being asked
+  if (E.check === 'again') { E.go = true; waitSave(true); checkOrder(E); return; }
+  if (E.check) { emsg(E.check); return; }
+  changed();
   if (E.saving) return;
   var me = E, pl = payload(), pj = JSON.stringify(pl);
   if (!E.rid || E.pj !== pj) { E.prev = (E.prev || []).concat(E.rid ? [E.rid] : []); E.rid = newRid(); E.pj = pj; }
@@ -820,12 +939,15 @@ function edSave() {
   var bar = document.querySelector('#ed .ebar'); bar.classList.add('busy');
   document.getElementById('esave').textContent = 'Saving...';
   google.script.run.withSuccessHandler(function (r) {
+    changed(); if (r.ok) need('tidy');
     if (E !== me) { if (r.data) apply(r.data, true); toast(r.msg, !r.ok); return; }
     E.saving = false; ed.classList.remove('saving');
     bar.classList.remove('busy'); document.getElementById('esave').textContent = 'SAVE ORDER';
     if (!r.ok) { emsg(r.msg); if (r.data) S.pending = r.data; return; }
-    var b = parseB(E.batch);
-    closeEd(true); getWaiting();
+    var b = parseB(E.batch), fr = E.formRow;
+    closeEd(true); S.pending = null;
+    if (fr && W) { W = W.filter(function (f) { return f[0] !== fr; }); if (R) R.forms = W; }   // this form is an order now
+    getWaiting();
     S.res = { msg: r.msg, err: false }; P = null;
     S.q = ''; document.getElementById('q').value = ''; S.v = 'orders'; S.st = ''; if (b !== null) S.b = b;
     load(r.data); if (BS.indexOf(b) >= 0) { S.b = b; document.getElementById('b').value = b; } draw(); window.scrollTo(0, 0);
@@ -834,17 +956,19 @@ function edSave() {
     E.saving = false; ed.classList.remove('saving');
     bar.classList.remove('busy'); document.getElementById('esave').textContent = 'SAVE ORDER';
     emsg('NOT SURE IT IS SAVED. ' + (e && e.message ? e.message : e) + '\nWhat you typed is still here. Tap SAVE ORDER again: it will not be saved twice.');
-  }).appSave(pl, { rid: E.rid, prev: E.prev || [] });
+  }).appSave(pl, { rid: E.rid, prev: E.prev || [], later: true });
 }
 function edDelete() {
   var o = byNo(E.no);
   if (!confirm('DELETE order #' + E.no + ' (' + E.cust + ')?\nIts items and payments are removed. A copy is kept on the hidden "Deleted orders" tab.')) return;
   var bar = document.querySelector('#ed .ebar'); bar.classList.add('busy');
+  changed();
   google.script.run.withSuccessHandler(function (r) {
+    changed(); need('tidy');
     bar.classList.remove('busy');
     if (!r.ok) { emsg(r.msg); return; }
     closeEd(true); S.res = { msg: r.msg, err: false }; P = null; load(r.data); draw(); window.scrollTo(0, 0);
-  }).withFailureHandler(function (e) { bar.classList.remove('busy'); emsg('NOT DELETED: ' + (e && e.message ? e.message : e)); }).appDelete(E.no, { rid: newRid() });
+  }).withFailureHandler(function (e) { bar.classList.remove('busy'); emsg('NOT DELETED: ' + (e && e.message ? e.message : e)); }).appDelete(E.no, { rid: newRid(), later: true });
 }
 
 var ed = document.getElementById('ed');
@@ -883,7 +1007,8 @@ ed.addEventListener('click', function (e) {
 
 // ---------- taps and changes on the list ----------
 document.getElementById('b').onchange = function () { S.b = pB(this.value); S.st = ''; if (S.v !== 'profit' && S.v !== 'shop' && S.v !== 'more') S.v = 'orders'; S.sel = {}; draw(); window.scrollTo(0, 0); };
-document.getElementById('q').oninput = function () { S.q = this.value.trim().toLowerCase(); draw(); };
+var qT = null;
+document.getElementById('q').oninput = function () { S.q = this.value.trim().toLowerCase(); clearTimeout(qT); qT = setTimeout(draw, 180); };
 document.getElementById('tabs').onclick = function (e) {
   var b = e.target.closest('button'); if (b && D) go(b.getAttribute('data-v'));
 };
@@ -994,14 +1119,15 @@ function saveFix(copy) {
   var me = FX, to = String(me.v).trim().replace(/^@+/, '');
   if (!to || to.toLowerCase() === me.ig.toLowerCase()) { toast('Type the correct username first.', true); return; }
   if (!confirm('Change ' + me.ig + ' to ' + to + (copy ? ' and send the copy to ' + to + ' on Instagram' : '') + '?')) return;
-  S.sending = true; toast('Saving...');
+  S.sending = true; toast('Saving...'); changed();
   google.script.run.withSuccessHandler(function (r) {
+    changed(); need('tidy'); S.pending = null;
     S.sending = false; hideToast(); if (r.ok) FX = null; if (r.forms) C = r.forms;
     S.res = { msg: r.msg, err: !r.ok || (copy && r.sent === false) }; getWaiting();
     if (r.data) load(r.data);
     draw(); window.scrollTo(0, 0);
   }).withFailureHandler(function (e) { S.sending = false; toast('NOT SURE IT WAS SAVED. ' + e.message, true); FX = null; getCopies(); })
-    .appFixIg({ row: me.row, ig: me.ig, name: me.name, to: to, send: copy }, { rid: newRid() });
+    .appFixIg({ row: me.row, ig: me.ig, name: me.name, to: to, send: copy }, { rid: newRid(), later: true });
 }
 function sendCopy(i) {
   var f = C && C[i]; if (!f || S.sending) return;
@@ -1040,12 +1166,28 @@ function makePrint() {
 }
 function signOut() {
   if (!confirm('Sign out? You need the PIN to come back in.')) return;
-  google.script.run.withSuccessHandler(function () { setPass(''); location.reload(); })
+  google.script.run.withSuccessHandler(function () { setPass(''); forget(); location.reload(); })
     .withFailureHandler(function (e) { toast('NOT signed out: ' + e.message, true); }).logout();
 }
 
+// ---------- the last list stays on this phone, so the app opens at once ----------
+// (removed when the PIN is asked again, and with Sign out)
+var KP = 'odph-app-list' + (TEST ? '-test' : ''), keepT = null;
+function keep() {
+  clearTimeout(keepT);
+  keepT = setTimeout(function () {
+    if (!pass() || !D) return;
+    try { localStorage.setItem(KP, JSON.stringify({ v: APP_V, d: D, r: RN || R })); } catch (e) { forget(); }
+  }, 1200);
+}
+function kept() {
+  try { var x = JSON.parse(localStorage.getItem(KP) || 'null'); return x && x.v === APP_V && x.d && x.d.o ? x : null; } catch (e) { return null; }
+}
+function forget() { clearTimeout(keepT); try { localStorage.removeItem('odph-app-list'); localStorage.removeItem('odph-app-list-test'); } catch (e) {} }
+
 // ---------- PIN and start ----------
 function showLogin(msg) {
+  forget();
   var el = document.getElementById('login'), ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
   el.innerHTML = '<img src="icon-180.png" alt=""><h1>ODPH</h1><div>Type the PIN to open the app</div>' +
     '<form id="lf"><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" aria-label="PIN" enterkeyhint="go"><button id="lb">Open</button></form><div class="lm" id="lm">' + esc(msg || '') + '</div>' +
@@ -1066,7 +1208,12 @@ function showLogin(msg) {
 }
 function start() {
   if (!pass()) { showLogin(''); return; }
-  var out = document.getElementById('out');
+  var out = document.getElementById('out'), sv = kept();
+  if (sv) {   // the last list shows at once; the new one is on its way
+    S.old = true; S.okAt = sv.d.at || 0;
+    if (sv.r) { R = sv.r; W = R.forms; }
+    load(sv.d); draw(); liveTxt(); poll(true); getWaiting(); return;
+  }
   out.innerHTML = '<div class="sum">Loading orders...</div>';
   google.script.run.withSuccessHandler(function (d) { S.okAt = Date.now(); load(d); draw(); getWaiting(); })
     .withFailureHandler(function (e) {
