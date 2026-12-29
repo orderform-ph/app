@@ -47,6 +47,9 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#673ab7}
 .card{background:#fff;border-radius:8px;padding:9px 10px;margin-bottom:8px;border-left:6px solid #43a047}
 .card.owe{border-left-color:#e53935}
 .card.wt{border-left-color:#ff9800}
+.wtb{display:flex;gap:8px;margin-top:10px}.wtb .ed{flex:1;margin:0}.wtb .b2{color:#c62828;border-color:#efc4c4;padding:0 18px;margin:0}
+.wt .hint{margin:10px 0 0}
+.wtd{display:flex;align-items:center;justify-content:space-between;gap:10px}.wtd .b2{padding:0 14px;flex:none}
 .card.picked{outline:3px solid #673ab7}
 .h{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:16px}
 .h .paid{margin-left:auto;font-size:14px;text-align:right}
@@ -266,14 +269,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--p);margin:0}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '14.0';
+var APP_V = '15.0';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
 function pass() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
 function setPass(v) { try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch (e) {} }
 function newRid() { var a = new Uint8Array(12), s = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
-var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5, appFixIg: 5, appBankSave: 5 };   // the script does these only once, also when they are sent again
+var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5, appFixIg: 5, appBankSave: 5, appFormDel: 5 };   // the script does these only once, also when they are sent again
 function whenVisible(ms, then) {
   setTimeout(function () {
     if (!document.hidden) { then(); return; }
@@ -306,7 +309,7 @@ var google = { script: { get run() {
   var ok = function () {}, fail = function () {}, me = {
     withSuccessHandler: function (f) { ok = f; return me; }, withFailureHandler: function (f) { fail = f; return me; }
   };
-  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appOrders', 'appTidy', 'appSave', 'appDelete', 'appProfit', 'appBank', 'appBankSave', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
+  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appOrders', 'appTidy', 'appSave', 'appDelete', 'appProfit', 'appBank', 'appBankSave', 'appFormDel', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
     me[fn] = function () { send(fn, [].slice.call(arguments), ok, fail); };
   });
   return me;
@@ -550,15 +553,45 @@ function draw1() {
 // ---------- WAITING ORDER FORMS (sent by customers, not an order yet) ----------
 var W = null;   // waiting forms: [row, ig, name, phone, addr, bank, sent]
 function getWaiting() { need('ref'); bg(); }
+var WD = [], WR = {};   // forms deleted just now (can be put back), and forms that are being deleted or put back (row -> true)
+function wHas(l, f) { return l.some(function (x) { return x[0] === f[0]; }); }
+function wSame(f) {   // helps to see a duplicate: what else this customer has
+  var c = f[1].toLowerCase(), has = O.filter(function (o) { return o.cust.toLowerCase() === c; }).sort(function (a, b) { return b.no - a.no; }), n = W.filter(function (x) { return x[1].toLowerCase() === c; }).length;
+  return (has.length ? '<div class="hint">Already has ' + has.slice(0, 3).map(function (o) { return 'order #' + o.no + ' (' + esc(bName(o.b)) + ')'; }).join(', ') + '. Duplicate form? Tap Delete.</div>' : '') +
+    (n > 1 ? '<div class="hint">This customer has ' + n + ' waiting forms.</div>' : '');
+}
+function wDel(row, back) {
+  var f = (back ? WD : W || []).filter(function (x) { return String(x[0]) === String(row); })[0];
+  if (!f || WR[f[0]]) return;
+  if (!back && !confirm('Delete this order form?\n\n' + f[1] + '\n' + f[2] + (f[6] ? '\nsent ' + f[6] : '') + '\n\nOnly the form is deleted, not an order. You can put it back.')) return;
+  WR[f[0]] = true; changed(); draw();
+  google.script.run.withSuccessHandler(function (r) {
+    delete WR[f[0]]; changed(); need('ref');
+    if (r.ok) {
+      WD = WD.filter(function (x) { return x[0] !== f[0]; }); W = (W || []).filter(function (x) { return x[0] !== f[0]; });
+      if (back) W = [f].concat(W).sort(function (a, b) { return b[0] - a[0]; }); else WD.unshift(f);
+      if (R && !E) R.forms = W;
+      if (RN) RN.forms = W;
+      keep();
+    }
+    toast(r.msg, !r.ok); if (!editing()) draw(); bg();
+  }).withFailureHandler(function (e) {
+    delete WR[f[0]]; changed(); need('ref');
+    toast('NOT SURE IT IS DONE. ' + (e && e.message ? e.message : e) + ' Look at the list in a moment, then try again.', true); if (!editing()) draw();
+  }).appFormDel({ row: f[0], ig: f[1], name: f[2], back: back });
+}
+function wDelHtml() {
+  return WD.filter(function (f) { return !wHas(W || [], f); }).map(function (f) { return '<div class="sum wtd"><span>Deleted: <b>' + esc(f[1]) + '</b>' + (f[6] ? ' <span class="mute">sent ' + esc(f[6]) + '</span>' : '') + '</span><button class="b2" data-wback="' + esc(f[0]) + '"' + (WR[f[0]] ? ' disabled' : '') + '>' + (WR[f[0]] ? 'Wait...' : 'Put it back') + '</button></div>'; }).join('');
+}
 function waitHtml() {
   if (!W) return '<div class="sum">Loading waiting order forms...</div>';
-  if (!W.length) return '<div class="sum"><b>WAITING ORDER FORMS</b><br>None. Every order form is already an order.</div>';
-  return '<div class="sum"><b>WAITING ORDER FORMS: ' + W.length + '</b><br>The customer sent the order form, but there is no order yet. Tap <b>Make the order</b>, add the items, then SAVE ORDER.</div>' +
+  if (!W.length) return '<div class="sum"><b>WAITING ORDER FORMS</b><br>None.</div>' + wDelHtml();
+  return '<div class="sum"><b>WAITING ORDER FORMS: ' + W.length + '</b><br>The customer sent the order form, but there is no order yet. Tap <b>Make the order</b>, add the items, then SAVE ORDER. A duplicate, or not needed? Tap <b>Delete</b>.</div>' +
     W.map(function (f) {
       return '<div class="card wt"><div class="h">' + esc(f[1]) + (f[6] ? ' <span class="mute" style="font-weight:normal">sent ' + esc(f[6]) + '</span>' : '') + '</div>' +
-        '<div class="who">' + esc(f[2]) + (f[3] ? '  |  ' + esc(f[3]) : '') + '<br>' + esc(f[4]) + (f[5] ? '<br>Bank: ' + esc(f[5]) : '') + '</div>' + (f[7] ? noCopyHtml() : '') +
-        '<button class="ed" data-wform="' + esc(f[0]) + '">Make the order</button></div>';
-    }).join('');
+        '<div class="who">' + esc(f[2]) + (f[3] ? '  |  ' + esc(f[3]) : '') + '<br>' + esc(f[4]) + (f[5] ? '<br>Bank: ' + esc(f[5]) : '') + '</div>' + (f[7] ? noCopyHtml() : '') + wSame(f) +
+        '<div class="wtb"><button class="ed" data-wform="' + esc(f[0]) + '"' + (WR[f[0]] ? ' disabled' : '') + '>Make the order</button><button class="b2" data-wdel="' + esc(f[0]) + '"' + (WR[f[0]] ? ' disabled' : '') + '>' + (WR[f[0]] ? 'Deleting...' : 'Delete') + '</button></div></div>';
+    }).join('') + wDelHtml();
 }
 function noCopyHtml() { return '<div class="red">The Instagram copy was NOT sent.</div><button class="ed igs" data-go="copies">Fix the username or send again</button>'; }
 function openFromForm(row) {
@@ -1397,6 +1430,8 @@ document.getElementById('out').addEventListener('click', function (e) {
   if (e.target.closest('a')) return;
   var xp = e.target.closest('[data-exp]');
   if (xp) { var xn = Number(xp.getAttribute('data-exp')); S.exp[xn] = !S.exp[xn]; draw(); return; }
+  var wd = e.target.closest('button[data-wdel],button[data-wback]');
+  if (wd) { var wb = wd.hasAttribute('data-wback'); wDel(wd.getAttribute(wb ? 'data-wback' : 'data-wdel'), wb); return; }
   var wf = e.target.closest('button[data-wform]');
   if (wf) { openFromForm(wf.getAttribute('data-wform')); return; }
   var eb = e.target.closest('button.ed[data-no]');
