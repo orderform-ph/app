@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ODPH">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#673ab7">
+<meta name="theme-color" content="#5b34ad">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -159,6 +159,89 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 #login button{width:100%;max-width:280px;padding:14px;border:0;border-radius:10px;background:#69f0ae;color:#1b5e20;font-weight:bold;font-size:18px}
 #login .lm{min-height:22px;margin:12px auto;max-width:320px;font-weight:bold;white-space:pre-wrap}
 #login .how{background:rgba(255,255,255,.15);border-radius:10px;padding:12px;margin:14px auto 0;max-width:320px;text-align:left;font-size:15px;line-height:1.5}
+/* Version 13: the look */
+:root{--ch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");--p:#5b34ad;--pl:#efeafa;--ink:#1f1b2e;--mu:#6d687c;--ln:#e5e1ee;--bg:#f4f2f9}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
+.top{background:var(--p);padding:8px 12px 10px;box-shadow:none}
+.r1 b{font-size:19px;letter-spacing:.3px}
+.top select{padding:8px 34px 8px 14px;border-radius:20px;color:var(--p);background-color:#fff}
+#q{border-radius:12px;padding:11px 14px;margin-top:8px}
+select{-webkit-appearance:none;appearance:none;color:var(--ink);background-image:var(--ch);background-repeat:no-repeat;background-position:right 11px center}
+.wrap{padding:12px}
+.sum,.set,.mi,.sec,.pc,.card{border-radius:14px;box-shadow:0 1px 3px rgba(40,20,90,.08)}
+.sum{padding:12px 14px;margin-bottom:10px}
+.sum.thin{font-size:13px;color:var(--mu);line-height:1.6;padding:10px 14px}.sum.thin b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:.7fr 1.1fr 1.1fr;gap:8px;margin-bottom:8px}
+.stats div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(40,20,90,.08);min-width:0}
+.stats small{display:block;color:var(--mu);font-size:12px}.stats b{display:block;font-size:19px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stats .bad b{color:#c62828}.stats .good b{color:#2e7d32}
+.chips{display:flex;gap:7px;overflow-x:auto;margin:2px -12px 8px;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips span{flex:none;margin:0;padding:8px 13px;border-radius:18px;font-size:14px;white-space:nowrap}
+.chips span.on{border-color:var(--p);font-weight:normal;box-shadow:0 0 0 2px #fff inset}
+.selall{font-size:15px;margin:2px 4px 10px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--p);margin:0}
+.card{padding:0 14px 12px;margin-bottom:10px;border-left:0;border-top:4px solid #43a047;content-visibility:auto;contain-intrinsic-size:auto 230px}
+.card.owe{border-top-color:#e53935}.card.wt{border-top-color:#ff9800;padding-top:10px}
+.card.picked{outline:3px solid var(--p)}
+.card.sv .itr,.card.sv .f,.card.sv .pk,.card.sv .b2{opacity:.5;pointer-events:none}
+.h{gap:4px}.h .paid{font-size:13px}
+.card .pk{padding:12px 10px 10px 0;margin-left:-2px;line-height:0}
+.nm{min-width:0;flex:1;overflow-wrap:anywhere;font-size:17px;padding-top:8px}.nm small{display:block;color:var(--mu);font-size:13px;font-weight:normal}
+.paid .grn,.paid .red{display:inline-block;padding:4px 10px;border-radius:12px;background:#e4f4e5}.paid .red{background:#fde8e8}
+.who{font-size:14px;color:var(--mu);margin:2px 0 8px;cursor:pointer}
+.who.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itr{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);overflow-wrap:anywhere}
+.itr small{display:block;color:var(--mu);font-size:13px}.itr small.red{color:#c62828}
+.itr select,.itr .ist,.itr .st{width:100%;margin:0;padding:8px 28px 8px 12px;border:1px solid rgba(0,0,0,.12);border-radius:20px;min-height:42px;font-weight:600;font-size:16px;letter-spacing:-.2px;text-overflow:ellipsis}
+.ft{border-top:1px solid var(--ln);padding-top:9px}.ft b{font-size:17px;margin-right:8px;font-variant-numeric:tabular-nums}.ft small{color:var(--mu);font-size:13px}
+.nos{font-size:14px;color:var(--mu);margin-top:6px;overflow-wrap:anywhere}.nos b{color:var(--ink)}
+.card .f{margin-top:10px}
+.ac{display:flex;gap:8px;margin-top:10px;align-items:center}
+.ac>*{flex:1}.ac .ed{margin:0}
+.b2,.ed,.add{min-height:44px;border-radius:12px;font-size:15px;font-weight:600}
+.b2{border:1px solid #cfc6e6;background:#fff;color:var(--p)}.b2.ask{background:#fff3d6;border-color:#f0b429;color:#7a4b00}
+.ed{background:var(--p)}
+.sheet .ed{min-height:0}
+.f select,.f input,td select,td input,.g input,.g select,.g textarea,.ln input,.ln select,.set input,.fx input,.pc .act input{border:1px solid #d9d2c0;border-radius:10px;background-color:#fff8e3}
+.g input[readonly]{background:#eee}
+.f input:focus,.g input:focus,.g select:focus,.g textarea:focus,.ln input:focus,.ln select:focus,#q:focus{outline:3px solid #b9a5ea;outline-offset:0}
+.g label,.ln label,.f label{color:var(--mu);font-size:13px;margin-bottom:3px}
+.g{gap:10px}.g>div{min-width:0}
+.sec{padding:14px;margin-bottom:12px}.sec h3,.set h3{font-size:17px;color:var(--ink)}
+.ln{border:1px solid var(--ln);border-radius:12px;padding:12px;background:#fbfaff}
+.eh{background:var(--p);padding:10px 12px;font-size:18px}.eh button{background:rgba(255,255,255,.2);border-radius:18px;padding:9px 16px}
+.ebox{padding:12px}
+.ebar{background:#fff;border-top:1px solid var(--ln);align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.ebar .bt{min-width:92px}.ebar .bt b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.ebar .bt span{font-size:13px;color:var(--mu)}
+.ebar .sv{background:#1f8a4c;color:#fff;border-radius:14px;min-height:50px;font-size:17px}
+#ed .del{width:100%;min-height:46px;border:1px solid #ef9a9a;background:#fff;color:#c62828;border-radius:12px;font-weight:600;margin:4px 0 20px}
+.add{border:2px dashed #b9a5ea;color:var(--p)}
+.hint,.emsg,.res{border-radius:12px;padding:12px}.res{padding-right:38px;border-width:1px;font-size:15px}
+.hint button,.fm button{border-radius:10px;padding:11px 13px;background:var(--p)}.fm button{background:var(--pl);color:var(--p)}
+#tabs{border-top:1px solid var(--ln)}#tabs button.on{color:var(--p)}
+.mi{border-radius:14px}
+.back{color:var(--p);min-height:44px;padding:4px 10px 8px 2px}
+.bulk{background:#fff;color:var(--ink);border-top:1px solid var(--ln);box-shadow:0 -4px 14px rgba(40,20,90,.12)}
+.bulk select{background-color:var(--pl);border-radius:12px;font-weight:600;padding-right:30px}
+.bulk .go{background:var(--p);color:#fff;border-radius:12px}.bulk .x{background:#ece9f3;color:var(--ink);border-radius:12px}
+.toast{border-radius:14px;padding:12px 16px;font-size:15px;width:max-content}
+.job{display:flex;gap:10px;align-items:center;background:var(--pl);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.job.bad,.job.net{display:block;background:#fff;border:2px solid #e53935}.job.net{border-color:#f0b429}
+.job .jm{white-space:pre-wrap;margin:6px 0 10px;font-size:14px}
+.job button{border:0;border-radius:10px;padding:11px 14px;margin:0 8px 0 0;background:var(--p);color:#fff;font-weight:600;font-size:15px}.job .jx{background:#ece9f3;color:#c62828}
+.spin{display:inline-block;flex:none;width:18px;height:18px;border:3px solid #cbbdf0;border-top-color:var(--p);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.brand{background:#fff;border-radius:14px;padding:4px 14px 6px;margin-bottom:10px;box-shadow:0 1px 3px rgba(40,20,90,.08);overflow:hidden}
+.brand h3{display:flex;justify-content:space-between;margin:8px 0;font-size:17px}.brand h3 span{color:var(--mu);font-weight:normal;font-size:14px}
+.sh{margin:0 -14px;padding:0 14px}.sh.un{background:#ffe3e3;box-shadow:inset 4px 0 #e53935}
+.b2:active,.ed:active,.mi:active,.add:active,.ebar .sv:active,.job button:active,.chips span:active,#tabs button:active{opacity:.6}
+#login{background:var(--p)}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+@media(max-width:360px){.itr{grid-template-columns:1fr;gap:6px}}
+.mi{padding-right:34px}
+.itr select,td select,.f select,.g select,.ln select,.itl select{background-image:var(--ch);background-repeat:no-repeat;background-position:right 10px center}
+.sheet td select{padding-right:26px}
 </style>
 </head>
 <body>
@@ -174,7 +257,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '12.1';
+var APP_V = '13.0';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
@@ -195,16 +278,16 @@ function send(fn, args, ok, fail, n) {
   function lost() {
     if (done) return; done = true; clearTimeout(timer);
     if (n + 1 < (TRIES[fn] || 2)) { whenVisible(1500 * (n + 1), function () { send(fn, args, ok, fail, n + 1); }); return; }
-    fail(new Error('No connection. Check the internet, then try again.'));
+    var ne = new Error('No connection. Check the internet, then try again.'); ne.net = true; fail(ne);
   }
-  fetch(API, { method: 'POST', body: JSON.stringify({ action: 'app', fn: fn, args: args, token: tok, test: TEST, again: n > 0 }), signal: ac ? ac.signal : undefined, credentials: 'omit', keepalive: fn === 'appTidy' })
+  fetch(API, { method: 'POST', body: JSON.stringify({ action: 'app', fn: fn, args: args, token: tok, test: TEST, again: n > 0 }), signal: ac ? ac.signal : undefined, credentials: 'omit', keepalive: fn === 'appTidy' || (fn === 'appSave' && JSON.stringify(args).length < 50000) })
     .then(function (r) { return r.text(); })
     .then(function (t) {
       if (done) return;
       var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
       if (!j || j.retry) { lost(); return; }
       done = true; clearTimeout(timer);
-      if (j.auth) { if (tok === pass()) { setPass(''); showLogin(j.message); } fail(new Error('Type the PIN, then try again.')); return; }
+      if (j.auth) { if (tok === pass()) { setPass(''); showLogin(j.message); } var ae = new Error('Type the PIN, then try again.'); ae.net = true; fail(ae); return; }
       if (!j.ok) { fail(new Error(j.message || 'Something went wrong.')); return; }
       ok(j.r);
     }, lost);
@@ -221,7 +304,7 @@ var google = { script: { get run() {
 } } };
 var D = null;
 var O = [], BS = [], COL = {};
-var S = { b: 0, v: 'orders', q: '', st: '', sel: {}, busy: 0, pending: null, sig: '', chg: 0, saving: false, pn: 0, pOk: 0, polling: false, opn: 0, last: 0, tidyBad: 0, okAt: Date.now(), res: null };
+var S = { b: 0, v: 'orders', q: '', st: '', sel: {}, busy: 0, pending: null, sig: '', chg: 0, saving: false, pn: 0, pOk: 0, polling: false, opn: 0, exp: {}, cx: 0, last: 0, tidyBad: 0, okAt: Date.now(), res: null };
 var POLL_MS = 40000;
 var R = null, RN = null;   // lists for the order screen (appRef); RN = newer lists that came while an order was open
 var E = null;      // the order being typed or changed
@@ -289,13 +372,13 @@ function itemsTxt(o) { return o.items.map(function (x) { return x[0] + ' x ' + x
 function shipTxt(o) { return o.ship > 0 ? (o.box ? o.box + '\n' : '') + 'PHP ' + n0(o.ship) : (o.box ? o.box + '\nno fee' : 'NONE'); }
 function stSelect(o) {
   if (!o.st && !fromOk(o.b)) return '<span class="mute">-</span>';
-  return '<select class="st" data-no="' + o.no + '" style="background:' + (COL[o.st] || '#fff') + '">' +
+  return '<select class="st" data-no="' + o.no + '" style="background-color:' + (COL[o.st] || '#fff') + '">' +
     D.st.map(function (s) { return '<option' + (s === o.st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
 }
 // one status box for each item (an order with one item: the box of the order)
 function itSelect(o, k) {
   var x = o.items[k];
-  return '<select class="ist" data-no="' + o.no + '" data-k="' + k + '" aria-label="Status of ' + esc(x[1]) + '" style="background:' + (COL[x[4]] || '#fff') + '">' +
+  return '<select class="ist" data-no="' + o.no + '" data-k="' + k + '" aria-label="Status of ' + esc(x[1]) + '" style="background-color:' + (COL[x[4]] || '#fff') + '">' +
     D.st.map(function (s) { return '<option' + (s === x[4] ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
 }
 function many(o) { return o.items.length > 1 && !!o.st; }
@@ -307,17 +390,21 @@ function inp(o, f) {
   return '<input class="tx" data-f="' + f + '" data-no="' + o.no + '" value="' + esc(f === 'rc' ? o.rc : o.tn) + '" autocomplete="off" enterkeyhint="done">';
 }
 function pick(o) { return '<input type="checkbox" class="pick" data-no="' + o.no + '"' + (S.sel[o.no] ? ' checked' : '') + '>'; }
-function edBtn(o) { return fromOk(o.b) ? '<button class="ed" data-no="' + o.no + '">Open / change order</button>' : '<span class="mute">old batch: change it in Google Sheets</span>'; }
+function edBtn(o) { return fromOk(o.b) ? '<button class="ed" data-no="' + o.no + '">Open order</button>' : '<span class="mute">old batch: change it in Google Sheets</span>'; }
 
 function card(o) {
-  return '<div class="card' + (o.full ? '' : ' owe') + (S.sel[o.no] ? ' picked' : '') + '">' +
-    '<div class="h">' + pick(o) + '<span>#' + o.no + ' ' + esc(o.cust) + (S.q ? ' <span class="mute">(' + esc(bName(o.b)) + ')</span>' : '') + '</span><span class="paid">' + paidHtml(o) + '</span></div>' +
-    '<div class="who">' + esc(o.name) + ' &middot; ' + esc(o.phone) + '<br>' + esc(o.addr) + '</div>' +
-    itemsHtml(o) +
-    '<div class="meta">Shipping: ' + esc(shipTxt(o).replace('\n', ' ')) + ' &middot; Total <b>' + n0(o.inv) + '</b></div>' +
-    '<div class="f">' + (many(o) ? '' : '<div class="full"><label>Status</label>' + stSelect(o) + '</div>') +
-    '<div><label>Receipt / order no.</label>' + inp(o, 'rc') + '</div><div><label>Tracking no.</label>' + inp(o, 'tn') + '</div></div>' + edBtn(o) + '</div>';
+  var open = S.exp[o.no], sv = jobOf(o.no), ask = (o.items.map(function (x) { return D.ask[x[4]]; }).filter(Boolean)[0]) || D.ask[o.st];
+  var h = '<div class="card' + (o.full ? '' : ' owe') + (S.sel[o.no] ? ' picked' : '') + (sv ? ' sv' : '') + '">' +
+    '<div class="h"><label class="pk">' + pick(o) + '</label><span class="nm"><b>' + esc(o.cust) + '</b><small>#' + o.no + (S.q || S.v === 'owe' ? ' &middot; ' + esc(bName(o.b)) : '') + '</small></span><span class="paid">' + paidHtml(o) + '</span></div>' +
+    '<div class="who' + (open ? '' : ' cut') + '" data-exp="' + o.no + '">' + esc(o.name) + ' &middot; ' + esc(o.phone) + (open ? '<br>' : ' &middot; ') + esc(o.addr) + '</div>';
+  if (many(o)) h += o.items.map(function (x, k) { return '<div class="itr"><span>' + itemTxt(x) + '</span>' + itSelect(o, k) + '</div>'; }).join('');
+  else h += '<div class="itr"><span>' + (o.items.length ? itemTxt(o.items[0]) : '(no items)') + '</span>' + stSelect(o) + '</div>';
+  h += '<div class="ft"><span><b>' + PESO + n0(o.inv) + '</b><small>' + (o.ship > 0 ? 'shipping ' + PESO + n0(o.ship) + (o.box ? ', ' + esc(o.box) : '') : o.box ? esc(o.box) + ', no fee' : 'no shipping') + '</small></span></div>';
+  if (open) h += '<div class="f"><div><label>Receipt / order no.</label>' + inp(o, 'rc') + '</div><div><label>Tracking no.</label>' + inp(o, 'tn') + '</div></div>';
+  else if (o.rc || o.tn) h += '<div class="nos" data-exp="' + o.no + '">' + (o.rc ? 'Receipt <b>' + esc(o.rc) + '</b>' : '') + (o.rc && o.tn ? ' &middot; ' : '') + (o.tn ? 'Tracking <b>' + esc(o.tn) + '</b>' : '') + '</div>';
+  return h + '<div class="ac"><button class="b2' + (!open && ask && !o.rc ? ' ask' : '') + '" data-exp="' + o.no + '">' + (open ? 'Hide' : ask && !o.rc ? '+ Receipt no.' : 'Receipt / tracking') + '</button>' + (sv ? '<span class="mute">' + (sv.st === 'bad' ? 'not saved, see the red box' : 'saving...') + '</span>' : edBtn(o)) + '</div></div>';
 }
+function itemTxt(x) { return '<b>' + esc(x[0]) + ' x</b> ' + esc(x[1]); }
 function sheetTable(list) {
   var h = '<table class="sheet"><tr><th></th><th>Order #</th><th>Username</th><th>Receiver name</th><th>Contact number</th><th>Address</th><th>Orders</th>' +
     '<th>Shipping fee</th><th>Total (PHP)</th><th>Paid?</th><th style="min-width:170px">Status</th><th style="min-width:130px">Receipt / order no.</th><th style="min-width:120px">Tracking no.</th></tr>';
@@ -332,7 +419,7 @@ function sheetTable(list) {
 function orderList(list) {
   if (!list.length) return '<div class="sum">No orders.</div>';
   var all = list.every(function (o) { return S.sel[o.no]; });
-  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' (to change the status or the batch of many orders at once)</label>' +
+  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' <span class="mute">(change status or batch of many)</span></label>' +
     (wide() ? sheetTable(list) : list.map(card).join(''));
 }
 function resBox() {
@@ -348,15 +435,28 @@ var NAV = [
   ['menu', 'More', '<path d="M4 7h16M4 12h16M4 17h16"/>']];
 var MENU = [['owe', 'Who owes', 'Orders that are not fully paid'], ['profit', 'Profit', 'Profit of each order, and the real shipping cost'],
   ['all', 'All batches', 'Totals of every batch'], ['copies', 'Instagram copies', 'Fix a wrong username, or send the order form copy again'], ['more', 'Settings', 'Tax, forex, print, sign out']];
+function shopCards(rows) {
+  var h = '', was = null;
+  rows.forEach(function (r) {
+    if (r[0] !== was) { h += (was === null ? '' : '</div>') + '<div class="brand"><h3>' + esc(r[0]) + '<span>' + rows.filter(function (x) { return x[0] === r[0]; }).reduce(function (s, x) { return s + (Number(x[1]) || 0); }, 0) + ' pc</span></h3>'; was = r[0]; }
+    h += '<div class="sh' + (r[5] ? '' : ' un') + '"><div class="itr"><span><b>' + esc(r[1]) + ' x</b> ' + esc(r[2]) + '<small>' + esc(r[3]) + (r[4] ? ' &middot; C$' + n2(r[4]) : '') + '</small>' + (r[5] ? '' : '<small class="red">' + (r[6] > 0 ? 'OWES ' + PESO + n0(r[6]) : 'NOT PAID') + '</small>') + '</span>' + itSelect(r[7], r[8]) + '</div></div>';
+  });
+  return h + '</div>';
+}
 var SHOWN = [];
 function draw() {
+  var ch = document.querySelector('.chips'); if (ch) S.cx = ch.scrollLeft;
+  draw1();
+  ch = document.querySelector('.chips'); if (ch) ch.scrollLeft = S.cx;
+}
+function draw1() {
   if (!D) return;
   var sub = MENU.some(function (m) { return m[0] === S.v; });
   document.getElementById('tabs').innerHTML = NAV.map(function (v) {
     var on = !S.q && (S.v === v[0] || (v[0] === 'menu' && sub));
     return '<button data-v="' + v[0] + '" class="' + (v[0] === 'new' ? 'new' : on ? 'on' : '') + '"><svg viewBox="0 0 24 24">' + v[2] + '</svg>' + v[1] + (v[0] === 'wait' && W && W.length ? '<i>' + W.length + '</i>' : '') + '</button>';
   }).join('');
-  var out = document.getElementById('out'), h = resBox();
+  var out = document.getElementById('out'), h = jobHtml() + resBox();
   if (sub && !S.q) h = '<button class="back" data-go="menu">&lsaquo; Back to More</button>' + h;
   var inB = O.filter(function (o) { return o.b === S.b; });
   SHOWN = [];
@@ -372,15 +472,14 @@ function draw() {
     });
     var list = inB.filter(function (o) { return !S.st || hasSt(o, S.st); }).sort(function (a, b) { return a.no - b.no; });
     SHOWN = list;
-    h += '<div class="sum"><div><span class="k">' + (isSea(S.b) ? 'SEA box' : 'Batch #') + '</span><b>' + esc(isSea(S.b) ? S.b : S.b) + '</b></div>' +
-      '<div><span class="k">Orders</span>' + inB.length + ' order(s), ' + ni + ' item(s). Total ' + n0(inv) + ', still owed <span class="' + (owed > 0 ? 'red' : 'grn') + '">' + n0(owed) + '</span></div>' +
-      '<div><span class="k">Pieces</span>' + Object.keys(pcs).sort().map(function (k) { return esc(k) + ' ' + pcs[k]; }).join('  |  ') + '</div>' +
-      '<div><span class="k">Store cost</span>CAD ' + n2(cost) + ' before tax, ' + n2(cost * D.tax) + ' with ' + Math.round((D.tax - 1) * 100) + '% tax</div>' +
-      '<div><span class="k">Item status</span>' + (np ? '<span class="red">(orders not fully paid: ' + np + ')</span>' : '') + '</div>' +
-      '<div class="chips"><span data-s="" style="background:#eee"' + (S.st ? '' : ' class="on"') + '>All</span>' +
+    h += '<div class="stats"><div><small>Orders</small><b>' + inB.length + '</b><small>' + ni + ' item' + (ni === 1 ? '' : 's') + '</small></div>' +
+      '<div><small>Total</small><b>' + PESO + n0(inv) + '</b><small>&nbsp;</small></div>' +
+      '<div class="' + (owed > 0 ? 'bad' : 'good') + '"><small>Still owed</small><b>' + PESO + n0(owed) + '</b><small>' + (np ? np + ' not fully paid' : 'all paid') + '</small></div></div>' +
+      '<div class="sum thin"><b>Pieces:</b> ' + Object.keys(pcs).sort().map(function (k) { return esc(k) + ' ' + pcs[k]; }).join(', ') + '<br><b>Store cost:</b> C$' + n2(cost) + ' before tax, C$' + n2(cost * D.tax) + ' with ' + Math.round((D.tax - 1) * 100) + '% tax</div>' +
+      '<div class="chips"><span data-s="" style="background:#fff"' + (S.st ? '' : ' class="on"') + '>All</span>' +
       D.st.filter(function (s) { return c[s]; }).map(function (s) {
-        return '<span data-s="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.st === s ? ' class="on"' : '') + '>' + esc(s) + ' ' + c[s] + '</span>';
-      }).join('') + '</div></div>';
+        return '<span data-s="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.st === s ? ' class="on"' : '') + '>' + esc(s) + ' <b>' + c[s] + '</b></span>';
+      }).join('') + '</div>';
     out.innerHTML = h + orderList(list);
   } else if (S.v === 'shop') {
     var c2 = {}, rows = [];
@@ -396,11 +495,11 @@ function draw() {
     var tot = rows.reduce(function (s, r) { return s + r[4] * (Number(r[1]) || 0); }, 0);
     var nUnpaid = rows.filter(function (r) { return !r[5]; }).length;
     out.innerHTML = h + '<div class="sum"><b>SHOPPING LIST (by brand), ' + esc(bName(S.b)) + '</b> - ' + (buy ? 'still to buy' : esc(S.sh)) + ': ' + rows.length + ' item(s). CAD ' + n2(tot) + ' before tax.' + (nUnpaid ? '<br><span class="red">RED = order not fully paid yet (' + nUnpaid + ' item(s))</span>' : '') +
-      '<br><span class="mute">Bought it? Change its status here: it leaves this list. Tap a status below to see those items.</span><div class="chips">' +
+      '<br><span class="mute">Bought it? Change its status here: it leaves this list. Tap a status below to see those items.</span></div><div class="chips">' +
       D.st.filter(function (s) { return c2[s] || s === D.st[0]; }).map(function (s) {
-        return '<span data-sh="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.sh === s ? ' class="on"' : '') + '>' + esc(s) + ' ' + (c2[s] || 0) + '</span>';
-      }).join('') + '</div></div>' +
-      (rows.length ? '<table class="shoptb"><tr><th>Brand</th><th>Qty</th><th>Item [customer]</th><th>CAD each</th></tr>' + rows.map(function (r) {
+        return '<span data-sh="' + esc(s) + '" style="background:' + COL[s] + '"' + (S.sh === s ? ' class="on"' : '') + '>' + esc(s) + ' <b>' + (c2[s] || 0) + '</b></span>';
+      }).join('') + '</div>' +
+      (rows.length && !wide() ? shopCards(rows) : rows.length ? '<table class="shoptb"><tr><th>Brand</th><th>Qty</th><th>Item [customer]</th><th>CAD each</th></tr>' + rows.map(function (r) {
         return '<tr' + (r[5] ? '' : ' class="unpaid"') + '><td>' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + esc(r[2]) + '  [' + esc(r[3]) + ']' + (r[5] ? '' : ' <b>' + (r[6] > 0 ? 'OWES ' + n0(r[6]) : 'NOT PAID') + '</b>') + itSelect(r[7], r[8]) + '</td><td class="n">' + (r[4] ? n2(r[4]) : '') + '</td></tr>';
       }).join('') + '</table>' : '<div class="sum">' + (buy ? 'Nothing left to buy in this batch.' : 'No items.') + '</div>');
   } else if (S.v === 'owe') {
@@ -465,9 +564,11 @@ function openFromForm(row) {
 
 // ---------- PROFIT ----------
 function profitHtml() {
-  if (!P) { getProfit(); return '<div class="sum">Loading PROFIT...</div>'; }
+  if (!P || P.old) getProfit();
+  if (!P) return '<div class="sum"><i class="spin"></i> Loading PROFIT...</div>';
+  var upd = P.old ? '<div class="job"><i class="spin"></i><span>Getting the newest numbers...</span></div>' : '';
   var rows = P.rows.filter(function (r) { return r[2] === S.b; });
-  if (!rows.length) return '<div class="sum"><b>PROFIT, ' + esc(bName(S.b)) + '</b><br>No orders of this batch on the PROFIT tab (PROFIT shows batch ' + D.from + ' and up, and SEA).</div>';
+  if (!rows.length) return upd + '<div class="sum"><b>PROFIT, ' + esc(bName(S.b)) + '</b><br>No orders of this batch on the PROFIT tab (PROFIT shows batch ' + D.from + ' and up, and SEA).</div>';
   var g = {}, order = [], T = { cost: 0, inv: 0, paid: 0, out: 0, pr: 0, sp: 0, shipPaid: 0, gross: 0 };
   rows.forEach(function (r) {
     if (!g[r[0]]) { g[r[0]] = []; order.push(r[0]); }
@@ -475,7 +576,7 @@ function profitHtml() {
     T.cost += +r[9] || 0; T.inv += +r[10] || 0; T.paid += +r[11] || 0; T.out += +r[12] || 0; T.pr += +r[13] || 0; T.sp += +r[17] || 0; T.shipPaid += +r[15] || 0; T.gross += +r[19] || 0;
   });
   var noAct = order.filter(function (no) { var f = g[no].filter(function (r) { return r[1]; })[0]; return f && f[16] === ''; }).length;
-  var h = '<div class="sum"><b>PROFIT, ' + esc(bName(S.b)) + '</b> (money received so far)<br>' +
+  var h = upd + '<div class="sum"><b>PROFIT, ' + esc(bName(S.b)) + '</b> (money received so far)<br>' +
     '<span class="k">Our cost</span>' + peso(T.cost, 1) + '<br>' +
     '<span class="k">Invoice</span>' + peso(T.inv) + ' &middot; paid ' + peso(T.paid) + '<br>' +
     '<span class="k">Outstanding</span><span class="' + (T.out > 0 ? 'red' : 'grn') + '">' + peso(T.out) + '</span><br>' +
@@ -500,9 +601,13 @@ function profitHtml() {
   });
   return h + '</div>';
 }
+var PB = false;
+function dropProfit() { if (P) P.old = true; }   // the numbers changed: shown until the new ones are here
 function getProfit() {
-  google.script.run.withSuccessHandler(function (p) { P = p; if (S.v === 'profit' && !S.q && !editing()) draw(); })
-    .withFailureHandler(function (e) { toast('PROFIT did not load: ' + (e && e.message ? e.message : e), true); }).appProfit();
+  if (PB) return;
+  var chg = S.chg; PB = true;
+  google.script.run.withSuccessHandler(function (p) { PB = false; P = p; if (chg !== S.chg) P.old = true; if (S.v === 'profit' && !S.q && !editing()) draw(); })
+    .withFailureHandler(function (e) { PB = false; if (S.v === 'profit') toast('PROFIT did not load: ' + (e && e.message ? e.message : e), true); }).appProfit();
 }
 
 function bulkBar() {
@@ -547,8 +652,8 @@ function toast(msg, err) {
 // What was changed shows at once. The changes are sent one request at a time: what is changed while a save is running
 // goes together in the next one (they would only wait for each other).
 var SQ = [], SBAD = [];
-function save(changes) {
-  changes.forEach(function (c) { var o = byNo(c.no); if (o) {
+function local(c) {
+  var o = byNo(c.no); if (o) {
     delete READY[c.no];
     if (c.f === 'st') { o.st = o.st0 = c.v; o.items.forEach(function (x) { x[4] = c.v; }); }
     else if (c.f === 'ist') {
@@ -556,7 +661,10 @@ function save(changes) {
       o.st = o.st0 = D.st[Math.min.apply(null, o.items.map(function (x) { return Math.max(D.st.indexOf(x[4]), 0); }))];
     }
     else if (c.f === 'ba') o.b = pB(c.v);
-    else o[c.f] = c.v; } });
+    else o[c.f] = c.v; }
+}
+function save(changes) {
+  changes.forEach(local);
   SQ = SQ.concat(changes);
   changed(); S.pending = null;
   toast('Saving...');
@@ -564,7 +672,7 @@ function save(changes) {
   sendSaves();
 }
 function sendSaves() {
-  if (S.saving || !SQ.length) return;
+  if (S.saving || JR || !SQ.length) return;
   var now = SQ.splice(0, 400);
   S.saving = true; S.busy++;
   function done() { S.saving = false; S.busy--; changed(); }
@@ -574,16 +682,133 @@ function sendSaves() {
     need('tidy');
     if (SQ.length) { sendSaves(); return; }
     toast(SBAD.length ? SBAD.join('\n') : r.msg, SBAD.length > 0); SBAD = [];
-    if (!(E && E.saving)) apply(r.data, true);   // an order is being saved: its answer brings a newer list
+    apply(r.data, true); jobNext();
   }).withFailureHandler(function (e) {
     done();
     SBAD.push('NOT SAVED: ' + (e && e.message ? e.message : e));
     if (SQ.length) { sendSaves(); return; }
     toast(SBAD.join('\n'), true); SBAD = [];
-    poll(true);
+    poll(true); jobNext();
   }).viewSave(now, true);
 }
 function changed() { S.chg++; S.last = Date.now(); }   // an answer that was asked before this moment is too old to show
+
+// ---------- orders that are being saved ----------
+// SAVE ORDER closes the screen at once. The order waits in JOBS (also on this phone, so it is not lost when the app closes)
+// until the sheet answers. The script saves each one only once (rid), also when it is sent again.
+var JOBS = [], JR = false, JK = 'odph-job-' + (TEST ? 'copy-' : 'live-'), JOLD = 5 * 3600000;
+function jobKeep(j) { try { localStorage.setItem(JK + j.rid, JSON.stringify(j)); return true; } catch (e) { return false; } }
+function jobDrop(j) { JOBS = JOBS.filter(function (x) { return x.rid !== j.rid; }); try { localStorage.removeItem(JK + j.rid); } catch (e) {} }
+function jobsLoad() {
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i); if (k.indexOf(JK) !== 0) continue;
+      var j = JSON.parse(localStorage.getItem(k)); if (!j || !j.rid || !j.pl) continue;
+      if (j.st !== 'bad') j.st = 'new';
+      JOBS.push(j);
+    }
+  } catch (e) {}
+  JOBS.sort(function (a, b) { return a.at - b.at; });
+}
+function jobOf(no) { return no ? JOBS.filter(function (j) { return j.pl.no === no; })[0] : null; }
+function jobForm(row) { return JOBS.some(function (j) { return j.pl.formRow && String(j.pl.formRow) === String(row); }); }
+function jobName(j) { return j.pl.no ? 'order #' + j.pl.no + ' (' + j.pl.cust + ')' : 'the new order of ' + j.pl.cust; }
+function jobNext() {
+  if (JR || S.saving || !pass() || !D) return;
+  if (SQ.length) { sendSaves(); return; }
+  var j = JOBS.filter(function (x) { return x.st === 'new'; })[0]; if (!j) return;
+  if (j.sent && Date.now() - j.at > JOLD) {   // too old to send again by itself
+    j.st = 'bad'; j.msg = 'NOT SURE IT IS SAVED. The phone had no connection for a long time. Look for this order in Orders first. It is not there? Open it here and save.';
+    jobKeep(j); draw(); jobNext(); return;
+  }
+  var again = j.sent;
+  JR = true; j.sent = true; j.st = 'run'; jobKeep(j); changed(); jobShow();
+  send('appSave', [j.pl, { rid: j.rid, prev: j.prev, later: true }], function (r) {
+    JR = false; changed(); need('tidy');
+    if (!r.ok) { j.st = 'bad'; j.msg = r.msg; jobKeep(j); fresh(r.data); jobBad(j); jobNext(); return; }
+    jobDrop(j); dropProfit(); need('ref');
+    var here = !E && !edOpen() && S.v === 'orders' && !S.q;
+    var b = parseB(j.pl.batch), move = here && S.b === j.sb && b !== null;
+    var last = S.res && S.res.job && Date.now() - S.res.at < 60000 ? '\n\n' + S.res.msg : '';
+    S.res = { msg: r.msg + last, err: false, job: true, at: Date.now() };
+    if (move) S.b = b;
+    fresh(r.data);
+    if (!here) toast(r.msg.split('\n').slice(0, 2).join('\n'));
+    jobNext();
+  }, function (e) {
+    JR = false; changed();
+    if (e && e.net) { j.st = 'net'; jobKeep(j); jobShow(); toast('No internet. ' + cap1(jobName(j)) + ' is NOT saved yet. It is sent again by itself.', true); }
+    else { j.st = 'bad'; j.msg = 'NOT SURE IT IS SAVED. ' + (e && e.message ? e.message : e) + '\nOpen it and tap SAVE ORDER again: it will not be saved twice.'; jobKeep(j); jobBad(j); }
+    sendSaves();
+  }, again ? 1 : 0);
+}
+function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function jobRetry() { var any = false; JOBS.forEach(function (j) { if (j.st === 'net') { j.st = 'new'; any = true; } }); if (any || JOBS.length) jobNext(); }
+setInterval(function () { if (!document.hidden) jobRetry(); }, 15000);
+window.addEventListener('online', function () { bgWait = 0; jobRetry(); if (D) poll(true); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) jobRetry(); });
+// a newer list from a save; what was tapped meanwhile and is not sent yet stays on the screen
+function fresh(d) {
+  if (!d || (D && d.at < D.at)) { jobShow(); return; }
+  S.okAt = Date.now(); S.pending = null; liveTxt();
+  if (editing()) { S.pending = d; jobShow(); return; }
+  load(d); SQ.forEach(local); draw();
+}
+function jobShow() { if (!editing()) draw(); }
+function jobBad(j) {
+  if (!E && !edOpen() && !editing()) { jobOpen(j); return; }
+  jobShow(); toast('NOT SAVED: ' + jobName(j) + '. Look at the red box in Orders.', true);
+}
+function edOpen() { return document.getElementById('ed').className !== ''; }
+// opens an order that was not saved, with everything that was typed
+function jobOpen(j) {
+  if (j.sent && /^NOT SURE/.test(j.msg || '') && Date.now() - j.at > JOLD) j.msg = 'NOT SURE IT IS SAVED. This is from many hours ago. Look for this order in Orders first. Save here only when it is not there.';
+  function go2() { E = JSON.parse(j.e); E.job = j; E.dirty = false; edDraw(); emsg(j.msg || ''); }
+  if (R) { S.opn++; E = null; showEd(); go2(); return; }
+  showEdLoading(cap1(jobName(j)));
+  var id = S.opn; refLoad(function () { if (id === S.opn) go2(); });
+}
+function jobHtml() {
+  return JOBS.map(function (j) {
+    if (j.st === 'bad') return '<div class="job bad"><b>NOT SAVED: ' + esc(jobName(j)) + '</b><div class="jm">' + esc(j.msg) + '</div><button data-jopen="' + j.rid + '">Open it and fix</button><button class="jx" data-jdrop="' + j.rid + '">Throw it away</button></div>';
+    if (j.st === 'net') return '<div class="job net"><b>Not saved yet: ' + esc(jobName(j)) + '</b><div class="jm">No internet. It is sent again by itself.</div><button data-jtry="1">Try now</button></div>';
+    return '<div class="job"><i class="spin"></i><span>Saving ' + esc(jobName(j)) + '... <span class="mute">You can keep working.</span></span></div>';
+  }).join('');
+}
+// the same checks as the script, so a missing thing shows at once
+function edProblems() {
+  var p = [], b = parseB(E.batch), any = false;
+  function empty(v) { return !String(v == null ? '' : v).trim(); }
+  if (b === null) p.push('Batch: type a number like 34, or SEA 1, SEA 2...');
+  else if (!fromOk(b)) p.push('Batch: only batch ' + D.from + ' and up (or SEA 1, SEA 2...).');
+  if (empty(String(E.cust || '').replace(/^\s*@+/, ''))) p.push('Instagram username: pick or type the customer.');
+  if (empty(E.name)) p.push('Receiver name is empty.');
+  if (empty(E.phone)) p.push('Contact number is empty.');
+  if (empty(E.addr)) p.push('Address is empty.');
+  if (empty(E.bank)) p.push('Bank: choose the bank.');
+  E.lines.forEach(function (L, i) {
+    var q = num(L.qty), c = num(L.cad), m = num(L.mk), n = 'Item ' + (i + 1) + ': ';
+    if (q === '' && empty(L.brand) && empty(L.product) && c === '' && m === '') return;
+    if (empty(L.product)) { if (q === 1 && empty(L.brand) && c === '' && m === '' && E.lines.length > 1) { p.push(n + 'type the product name, or tap Remove.'); any = true; return; } p.push(n + 'type the product name.'); any = true; return; }
+    any = true;
+    if (q !== '' && (!(q >= 1) || Math.floor(q) !== q)) { p.push(n + 'Qty must be a whole number, like 1 or 2.'); return; }
+    if (m !== '' && !(m >= 0)) { p.push(n + 'the Markup must be a number (or leave it empty).'); return; }
+    if (c !== '' && !(c >= 0)) { p.push(n + 'the CAD price must be a number, like 89.99.'); return; }
+    if (!(c > 0) && !(m > 0)) p.push(n + 'type the CAD price. No price (like a gift box)? Then type the Markup instead.');
+  });
+  if (!any) p.push('Items: add at least 1 item.');
+  var sc = num(E.shipCad), sp = num(E.shipPhp), box = !empty(E.box);
+  if (sp !== '' && !(sp > 0)) p.push('Shipping: the PHP fee must be a number, like 750.');
+  else if (sc !== '' && !(sc > 0)) p.push('Shipping: the CAD value must be a number, like 52.02.');
+  else if (box && sc === '' && sp === '') p.push('Shipping: type the shipping fee in CAD (or PHP), or erase the box.');
+  else if ((sc !== '' || sp !== '') && !box) p.push('Shipping: choose the box or pouch.');
+  E.pays.forEach(function (g, k) {
+    var a = num(g.amt);
+    if (a === '' && empty(g.date) && empty(g.via) && empty(g.notes) && empty(g.chk)) return;
+    if (!(a > 0)) p.push('Payment ' + (k + 1) + ': type the amount in PHP (numbers only), or remove the payment.');
+  });
+  return p;
+}
 
 // ---------- live data ----------
 function editing() {
@@ -591,7 +816,7 @@ function editing() {
   return a && a.closest && a.closest('#out') && (a.tagName === 'INPUT' || a.tagName === 'SELECT') && a.type !== 'checkbox';
 }
 function apply(d, force) {
-  if (!d) return;
+  if (!d || (D && d.at < D.at)) return;   // older than the list that is here
   S.okAt = Date.now(); liveTxt();
   if (S.busy || editing()) { S.pending = d; return; }
   S.pending = null;
@@ -600,7 +825,7 @@ function apply(d, force) {
 }
 function poll(force) {
   if (!D || !pass() || (document.hidden && !force)) return;
-  if (S.saving || SQ.length || (E && E.saving) || (S.polling && !force)) return;
+  if (S.saving || SQ.length || JR || (S.polling && !force)) return;
   var chg = S.chg, id = ++S.pn;
   S.polling = true;
   google.script.run.withSuccessHandler(function (d) {
@@ -626,10 +851,10 @@ function liveTxt() {
 setInterval(function () { poll(); }, POLL_MS);
 
 // ---------- work that nobody waits for (one at a time, only when nothing is being saved) ----------
-var NEED = {}, bgBusy = false, READY = {};   // READY: orders that open at once (order # -> the order)
+var bgWait = 0, NEED = {}, bgBusy = false, READY = {};   // READY: orders that open at once (order # -> the order)
 function need(what) { NEED[what] = true; }
 function bg(now) {
-  if (bgBusy || S.saving || SQ.length || (E && E.saving) || !D || (document.hidden && !now)) return;
+  if (bgBusy || Date.now() < bgWait || S.saving || SQ.length || JR || !D || (document.hidden && !now)) return;
   var chg = S.chg, quiet = Date.now() - S.last, what = '';
   if (now) what = NEED.tidy ? 'tidy' : '';
   else if (NEED.ref) what = 'ref';
@@ -643,7 +868,7 @@ function bg(now) {
     if (what === 'orders') { if (chg !== S.chg) need('orders'); else READY = r || {}; }
     if (what === 'tidy' && r && !r.ok) { S.last = Date.now(); need('tidy'); }
     bg();
-  }).withFailureHandler(function () { bgBusy = false; S.last = Date.now(); if (what === 'tidy' && ++S.tidyBad < 3) need('tidy'); });
+  }).withFailureHandler(function () { bgBusy = false; if (what === 'tidy') { S.last = Date.now(); if (++S.tidyBad < 3) need('tidy'); } else { need(what); bgWait = Date.now() + 15000; } });
   if (what === 'ref') run.appRef();
   if (what === 'orders') run.appOrders();
   if (what === 'tidy') run.appTidy();
@@ -665,13 +890,14 @@ function readyCheck() {
 function refSig() { return R ? JSON.stringify([W, R.tax, R.forex]) : ''; }
 function setRef(r) {
   var was = refSig();
+  r.forms = r.forms.filter(function (f) { return !jobForm(f[0]); });   // its order is being saved right now
   W = r.forms;
   if (!E || !R) { R = r; RN = null; }
   else {
     RN = r;
     var m = {}; Object.keys(r).forEach(function (k) { m[k] = r[k]; }); m.forms = R.forms; R = m;
     calc();
-    if (E.formRow && !E.saving && !r.forms.some(function (f) { return f[0] === E.formRow && f[1] === E.formIg; }))
+    if (E.formRow && !E.job && !r.forms.some(function (f) { return f[0] === E.formRow && f[1] === E.formIg; }))
       emsg('CHECK FIRST: this order form is already an order (saved a moment ago, or on another phone). Close this screen and look in Orders.');
   }
   keep();
@@ -722,8 +948,11 @@ function orderE(o) {
 }
 // Opens at once when the order is ready on the phone. The sheet is asked too: SAVE waits for that answer (E.check),
 // so an order that was changed somewhere else is never saved over.
+function whenSaved(then) { if (S.saving || SQ.length || JR) setTimeout(function () { whenSaved(then); }, 150); else then(); }
 function openOrder(no) {
-  var ready = R && !SQ.length && !S.saving ? READY[no] : null;
+  var jb = jobOf(no);
+  if (jb) { if (jb.st === 'bad') jobOpen(jb); else toast('This order is still being saved. Wait a few seconds.'); return; }
+  var ready = R && !SQ.length && !S.saving && !JR ? READY[no] : null;
   if (ready) {
     S.opn++; E = null; showEd();
     E = orderE(ready); E.src = JSON.stringify(ready); E.check = 'wait';
@@ -737,8 +966,11 @@ function openOrder(no) {
     E = orderE(ord.o); E.src = JSON.stringify(ord.o); READY[no] = ord.o; edDraw();
   }
   if (!R) refLoad(both);
-  google.script.run.withSuccessHandler(function (r) { ord = r; both(); })
-    .withFailureHandler(function (e) { if (id === S.opn) { closeEd(true); toast('Could not open: ' + (e && e.message ? e.message : e), true); } }).appOrder(no);
+  whenSaved(function () {
+    if (id !== S.opn) return;
+    google.script.run.withSuccessHandler(function (r) { ord = r; both(); })
+      .withFailureHandler(function (e) { if (id === S.opn) { closeEd(true); toast('Could not open: ' + (e && e.message ? e.message : e), true); } }).appOrder(no);
+  });
 }
 function checkOrder(e) {
   e.check = 'wait';
@@ -762,11 +994,10 @@ function waitSave(on) {
 }
 function showEdLoading(t) {
   S.opn++; E = null; showEd();
-  document.getElementById('ed').innerHTML = '<div class="eh">' + esc(t) + '<button id="ecl">Close</button></div><div class="ebox"><div class="sec">Loading...</div></div>';
+  document.getElementById('ed').innerHTML = '<div class="eh">' + esc(t) + '<button id="ecl">Close</button></div><div class="ebox"><div class="sec"><i class="spin"></i> Loading...</div></div>';
 }
 function showEd() { var ed = document.getElementById('ed'); ed.innerHTML = ''; ed.className = 'open'; document.body.className = 'noscroll'; }
 function closeEd(force) {
-  if (!force && E && E.saving) { toast('Still saving. Please wait.'); return; }
   if (!force && E && E.dirty && !confirm('Close WITHOUT saving? What you typed here will be lost.')) return;
   E = null; S.opn++;   // S.opn: an order that is still loading does not open any more
   if (RN) { R = RN; RN = null; }
@@ -833,7 +1064,7 @@ function edDraw() {
       '<div class="full"><label>Product name</label><input data-k="lines.' + i + '.product" value="' + esc(L.product) + '" list="dl-p' + i + '" autocomplete="off"></div>' +
       '<div><label>CAD price (each)</label><input data-k="lines.' + i + '.cad" value="' + esc(L.cad) + '" inputmode="decimal"></div>' +
       '<div><label>Markup (PHP each)</label><input data-k="lines.' + i + '.mk" value="' + esc(L.mk) + '" inputmode="decimal"></div>' +
-      '<div class="full"><label>Status of this item</label><select class="lst" data-k="lines.' + i + '.st" style="font-weight:bold;background:' + (COL[L.st] || '#fff2cc') + '">' + opt(R.st, L.st) + '</select></div></div>' +
+      '<div class="full"><label>Status of this item</label><select class="lst" data-k="lines.' + i + '.st" style="font-weight:bold;background-color:' + (COL[L.st] || '#fff2cc') + '">' + opt(R.st, L.st) + '</select></div></div>' +
       '<div class="calc" id="calc' + i + '"></div><datalist id="dl-p' + i + '">' + prodOpts(L.brand) + '</datalist></div>';
   });
   if (E.lines.length < R.maxLines) h += '<button class="add" id="addline">+ Add item</button>';
@@ -861,7 +1092,8 @@ function edDraw() {
   h += '<div class="sec"><h3>Receipt and tracking</h3><div class="g">' +
     (E.lines.length > 1 ? '<div class="full"><label>Same status for ALL items (or set each item above)</label><select id="allst">' + opt(R.st, '', 'choose...') + '</select></div>' : '') +
     fld('Receipt / order no.', 'rc', E.rc) + fld('Tracking no.', 'tn', E.tn) + '</div><div class="mute" id="sthint"></div></div>';
-  h += '</div><div class="ebar">' + (isNew ? '' : '<button class="del" id="edel">Delete</button>') + '<button class="sv" id="esave">SAVE ORDER</button><button class="cl" id="ecl2">Close</button></div>';
+  if (!isNew) h += '<button class="del" id="edel">Delete this order</button>';
+  h += '</div><div class="ebar"><div class="bt"><b id="btot"></b><span id="bbal"></span></div><button class="sv" id="esave">SAVE ORDER</button></div>';
   h += '<datalist id="dl-cust">' + R.forms.map(function (f) { return '<option value="FORM: ' + esc(f[1]) + DASH + esc(f[2]) + '">'; }).join('') +
     R.cust.map(function (c) { return '<option value="' + esc(custLabel(c)) + '">'; }).join('') + '</datalist>';
   h += '<datalist id="dl-brands">' + Object.keys(R.prods).sort().map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>';
@@ -890,6 +1122,8 @@ function calc() {
   if (sh) sh.innerHTML = 'PHP = CAD x forex ' + R.forex + ', to the nearest 100. Type a PHP amount only to use a different fee.' + (shipNow() ? ' Shipping: <b>' + n0(shipNow()) + '</b>' : '');
   var t = totals();
   document.getElementById('ttot').textContent = 'PHP ' + n2(t.total);
+  document.getElementById('btot').textContent = PESO + n0(t.total);
+  document.getElementById('bbal').textContent = t.total <= 0 ? 'total' : t.paid <= 0 ? 'not paid' : t.bal > 0 ? 'owes ' + PESO + n0(t.bal) : t.bal === 0 ? 'fully paid' : 'overpaid';
   document.getElementById('tpaid').textContent = 'PHP ' + n2(t.paid);
   document.getElementById('tbal').innerHTML = t.paid <= 0 ? '<span class="red">NOT PAID ' + n2(t.bal) + '</span>' : t.bal > 0 ? '<span class="red">owes ' + n2(t.bal) + '</span>' : t.bal === 0 ? '<span class="grn">FULLY PAID</span>' : '<span class="red">OVERPAID by ' + n2(-t.bal) + '</span>';
   var stH = document.getElementById('sthint');
@@ -901,12 +1135,13 @@ function orderHint() {
   var el = document.getElementById('ohint'); if (!el || !E) return;
   var c = String(E.cust || '').trim().toLowerCase();
   if (!c) { el.innerHTML = ''; return; }
+  var jh = JOBS.filter(function (j) { return j !== E.job && String(j.pl.cust || '').trim().toLowerCase() === c; }).map(function (j) { return '<div class="hint">' + (j.st === 'bad' ? 'NOT SAVED yet: ' : 'Being saved right now: ') + '<b>' + esc(jobName(j)) + '</b>. Do not type it again.</div>'; }).join('');
   var has = O.filter(function (o) { return o.cust.toLowerCase() === c && o.no !== E.no && fromOk(o.b) && (o.owes > 0 || o.st0 !== 'Shipped'); }).sort(function (a, b) { return b.no - a.no; });
-  el.innerHTML = has.length ? '<div class="hint"><b>' + esc(E.cust) + '</b> already has: ' + has.map(function (o) {
+  el.innerHTML = jh + (has.length ? '<div class="hint"><b>' + esc(E.cust) + '</b> already has: ' + has.map(function (o) {
     return '#' + o.no + ' (' + esc(bName(o.b)) + ', ' + (o.owes > 0 ? 'owes ' + n0(o.owes) : 'paid') + (o.st0 ? ', ' + esc(o.st0) : '') + ')';
   }).join(', ') + '.' + (E.no ? '' : '<br>Adding items or a payment to it? Open it instead:') + '<br>' +
     has.slice(0, 4).map(function (o) { return '<button data-openord="' + o.no + '">Open #' + o.no + '</button>'; }).join('') +
-    (E.no ? '' : '<br><span class="mute">Or keep going here to make a NEW order.</span>') + '</div>' : '';
+    (E.no ? '' : '<br><span class="mute">Or keep going here to make a NEW order.</span>') + '</div>' : '');
 }
 function setK(k, v) {
   var p = k.split('.');
@@ -951,49 +1186,39 @@ function emsg(t) {
   if (t) document.getElementById('ed').scrollTop = 0;
 }
 function edSave() {
-  if (parseB(E.batch) === null) { emsg('NOT SAVED. Batch: type a number like 34, or SEA 1, SEA 2...'); return; }
+  var bad = edProblems();
+  if (bad.length) { emsg('NOT SAVED. Please fix this:\n' + bad.map(function (x, k) { return (k + 1) + '. ' + x; }).join('\n')); return; }
   if (E.check === 'wait') { E.go = true; waitSave(true); return; }                       // the sheet is still being asked
   if (E.check === 'again') { E.go = true; waitSave(true); checkOrder(E); return; }
   if (E.check) { emsg(E.check); return; }
-  changed();
-  if (E.saving) return;
-  var me = E, pl = payload(), pj = JSON.stringify(pl);
+  var pl = payload(), pj = JSON.stringify(pl), old = E.job;
   if (!E.rid || E.pj !== pj) { E.prev = (E.prev || []).concat(E.rid ? [E.rid] : []); E.rid = newRid(); E.pj = pj; }
-  E.saving = true;
-  var ed = document.getElementById('ed'); ed.classList.add('saving');
-  var bar = document.querySelector('#ed .ebar'); bar.classList.add('busy');
-  document.getElementById('esave').textContent = 'Saving...';
-  google.script.run.withSuccessHandler(function (r) {
-    changed(); if (r.ok) need('tidy');
-    if (E !== me) { if (r.data) apply(r.data, true); toast(r.msg, !r.ok); return; }
-    E.saving = false; ed.classList.remove('saving');
-    bar.classList.remove('busy'); document.getElementById('esave').textContent = 'SAVE ORDER';
-    if (!r.ok) { emsg(r.msg); if (r.data) S.pending = r.data; return; }
-    var b = parseB(E.batch), fr = E.formRow;
-    closeEd(true); S.pending = null;
-    if (fr && W) { W = W.filter(function (f) { return f[0] !== fr; }); if (R) R.forms = W; }   // this form is an order now
-    getWaiting();
-    S.res = { msg: r.msg, err: false }; P = null;
-    S.q = ''; document.getElementById('q').value = ''; S.v = 'orders'; S.st = ''; if (b !== null) S.b = b;
-    load(r.data); if (BS.indexOf(b) >= 0) { S.b = b; document.getElementById('b').value = b; } draw(); window.scrollTo(0, 0);
-  }).withFailureHandler(function (e) {
-    if (E !== me) { toast('The last order may NOT be saved. Look for it in Orders.', true); return; }
-    E.saving = false; ed.classList.remove('saving');
-    bar.classList.remove('busy'); document.getElementById('esave').textContent = 'SAVE ORDER';
-    emsg('NOT SURE IT IS SAVED. ' + (e && e.message ? e.message : e) + '\nWhat you typed is still here. Tap SAVE ORDER again: it will not be saved twice.');
-  }).appSave(pl, { rid: E.rid, prev: E.prev || [], later: true });
+  delete E.job; delete E.go;
+  var b = parseB(E.batch), j = { rid: E.rid, prev: E.prev || [], pl: pl, e: JSON.stringify(E), at: Date.now(), st: 'new', sent: !!(old && old.rid === E.rid && old.sent) };
+  if (old) jobDrop(old);
+  JOBS.push(j);
+  if (W && pl.formRow) { W = W.filter(function (f) { return f[0] !== pl.formRow; }); if (R) R.forms = W; }   // this form is an order now
+  if (RN) RN.forms = RN.forms.filter(function (f) { return f[0] !== pl.formRow; });
+  var safe = jobKeep(j);
+  closeEd(true);
+  S.res = null; S.sel = {}; S.q = ''; document.getElementById('q').value = ''; S.v = 'orders'; S.st = '';
+  if (BS.indexOf(b) >= 0) { S.b = b; document.getElementById('b').value = b; }
+  j.sb = S.b;
+  draw(); window.scrollTo(0, 0);
+  if (!safe) toast('Saving. Keep the app open until it says SAVED.');
+  jobNext();
 }
 function edDelete() {
   var o = byNo(E.no);
   if (!confirm('DELETE order #' + E.no + ' (' + E.cust + ')?\nIts items and payments are removed. A copy is kept on the hidden "Deleted orders" tab.')) return;
-  var bar = document.querySelector('#ed .ebar'); bar.classList.add('busy');
+  var bar = document.querySelector('#ed .ebar'); bar.classList.add('busy'); document.getElementById('ed').classList.add('saving'); toast('Deleting...');
   changed();
   google.script.run.withSuccessHandler(function (r) {
     changed(); need('tidy');
-    bar.classList.remove('busy');
+    bar.classList.remove('busy'); document.getElementById('ed').classList.remove('saving'); hideToast();
     if (!r.ok) { emsg(r.msg); return; }
-    closeEd(true); S.res = { msg: r.msg, err: false }; P = null; load(r.data); draw(); window.scrollTo(0, 0);
-  }).withFailureHandler(function (e) { bar.classList.remove('busy'); emsg('NOT DELETED: ' + (e && e.message ? e.message : e)); }).appDelete(E.no, { rid: newRid(), later: true });
+    closeEd(true); S.res = { msg: r.msg, err: false }; dropProfit(); fresh(r.data); window.scrollTo(0, 0);
+  }).withFailureHandler(function (e) { bar.classList.remove('busy'); document.getElementById('ed').classList.remove('saving'); hideToast(); emsg('NOT DELETED: ' + (e && e.message ? e.message : e)); }).appDelete(E.no, { rid: newRid(), later: true });
 }
 
 var ed = document.getElementById('ed');
@@ -1005,7 +1230,7 @@ ed.addEventListener('input', function (e) {
 });
 ed.addEventListener('change', function (e) {
   if (e.target.id === 'allst' && E && e.target.value) { var all = e.target.value; E.lines.forEach(function (L) { L.st = all; }); E.dirty = true; edDraw(); return; }
-  if (e.target.classList.contains('lst')) e.target.style.background = COL[e.target.value] || '#fff2cc';
+  if (e.target.classList.contains('lst')) e.target.style.backgroundColor = COL[e.target.value] || '#fff2cc';
   var k = e.target.getAttribute('data-k'); if (!k || !E) return;
   setK(k, e.target.value); E.dirty = true;
   if (k === 'cust') custPicked(e.target.value);
@@ -1042,6 +1267,7 @@ function go(v) {
   S.v = v; S.q = ''; document.getElementById('q').value = ''; S.sel = {};
   if (v === 'profit') P = P || null;
   draw(); window.scrollTo(0, 0);
+  if (v === 'menu' && (!P || P.old)) getProfit();   // ready before it is tapped
   if (v === 'profit') getProfit();
   if (v === 'wait') getWaiting();
   if (v === 'copies') getCopies();
@@ -1049,6 +1275,15 @@ function go(v) {
   if (v === 'shop' && S.sh !== D.st[0]) { S.sh = D.st[0]; draw(); }
 };
 document.getElementById('out').addEventListener('click', function (e) {
+  var jb = e.target.closest('.job button');
+  if (jb) {
+    var jr = jb.getAttribute('data-jopen') || jb.getAttribute('data-jdrop'), jj = JOBS.filter(function (x) { return x.rid === jr; })[0];
+    if (jb.hasAttribute('data-jtry')) { jobRetry(); return; }
+    if (!jj) return;
+    if (jb.hasAttribute('data-jopen')) { jobOpen(jj); return; }
+    if (confirm('Throw away what you typed for ' + jobName(jj) + '? It is NOT saved in the sheet.')) { jobDrop(jj); need('ref'); draw(); }
+    return;
+  }
   if (e.target.id === 'resx') { S.res = null; draw(); return; }
   var ig = e.target.closest('button[data-ig]');
   if (ig) { sendCopy(Number(ig.getAttribute('data-ig'))); return; }
@@ -1064,6 +1299,8 @@ document.getElementById('out').addEventListener('click', function (e) {
   if (e.target.id === 'reload') { location.reload(); return; }
   if (e.target.id === 'signout') { signOut(); return; }
   if (e.target.closest('a')) return;
+  var xp = e.target.closest('[data-exp]');
+  if (xp) { var xn = Number(xp.getAttribute('data-exp')); S.exp[xn] = !S.exp[xn]; draw(); return; }
   var wf = e.target.closest('button[data-wform]');
   if (wf) { openFromForm(wf.getAttribute('data-wform')); return; }
   var eb = e.target.closest('button.ed[data-no]');
@@ -1077,11 +1314,17 @@ document.getElementById('out').addEventListener('click', function (e) {
 document.getElementById('out').addEventListener('change', function (e) {
   var t = e.target, no = Number(t.getAttribute('data-no'));
   if (t.id === 'selall') { SHOWN.forEach(function (o) { S.sel[o.no] = t.checked; }); draw(); return; }
-  if (t.classList.contains('pick')) { S.sel[no] = t.checked; draw(); return; }
-  if (t.classList.contains('st')) { t.style.background = COL[t.value] || '#fff'; save([{ no: no, f: 'st', v: t.value }]); t.blur(); return; }
+  if (t.classList.contains('pick')) {
+    S.sel[no] = t.checked;
+    var cd = t.closest('.card'); if (!cd) { draw(); return; }
+    cd.classList.toggle('picked', t.checked);
+    document.getElementById('selall').checked = SHOWN.every(function (o) { return S.sel[o.no]; });
+    bulkBar(); return;
+  }
+  if (t.classList.contains('st')) { t.style.backgroundColor = COL[t.value] || '#fff'; save([{ no: no, f: 'st', v: t.value }]); t.blur(); return; }
   if (t.classList.contains('ist')) {
     var o1 = byNo(no), x1 = o1 && o1.items[Number(t.getAttribute('data-k'))]; if (!x1) return;
-    t.style.background = COL[t.value] || '#fff'; save([{ no: no, f: 'ist', r: x1[5], n: x1[1], v: t.value }]); t.blur(); return;
+    t.style.backgroundColor = COL[t.value] || '#fff'; save([{ no: no, f: 'ist', r: x1[5], n: x1[1], v: t.value }]); t.blur(); return;
   }
   if (t.classList.contains('tx')) { save([{ no: no, f: t.getAttribute('data-f'), v: t.value }]); return; }
   if (t.classList.contains('act')) {
@@ -1119,7 +1362,7 @@ document.getElementById('bulk').addEventListener('click', function (e) {
     if (!os.length) { toast('Already in ' + bName(pB(to)) + '.', true); return; }
     if (!confirm('Move ' + os.length + ' order' + (os.length === 1 ? '' : 's') + ' to ' + bName(pB(to)) + '?\n\n' +
       os.slice(0, 12).map(function (o) { return '#' + o.no + ' ' + o.cust; }).join('\n') + (os.length > 12 ? '\n... and ' + (os.length - 12) + ' more' : ''))) return;
-    S.sel = {}; P = null;
+    S.sel = {}; dropProfit();
     save(os.map(function (o) { return { no: o.no, f: 'ba', v: to, w: String(o.b) }; }));
     draw();
   }
@@ -1204,6 +1447,7 @@ function makePrint() {
     .withFailureHandler(function (e) { PR = null; toast(e.message, true); if (S.v === 'more') draw(); }).appPrint(b);
 }
 function signOut() {
+  if (JOBS.length) { toast('First wait until every order is saved (see Orders).', true); return; }
   if (!confirm('Sign out? You need the PIN to come back in.')) return;
   google.script.run.withSuccessHandler(function () { setPass(''); forget(); location.reload(); })
     .withFailureHandler(function (e) { toast('NOT signed out: ' + e.message, true); }).logout();
@@ -1241,24 +1485,56 @@ function showLogin(msg) {
       setPass(r.token);
       if (pass() !== r.token) { b.disabled = false; b.textContent = 'Open'; m.textContent = 'This phone does not let the app keep you signed in. Turn off Private Browsing, then try again.'; return; }
       el.className = ''; el.innerHTML = '';
-      if (D) poll(true); else start();
+      if (D) { poll(true); jobRetry(); } else start();
     }, function (e) { b.disabled = false; b.textContent = 'Open'; m.textContent = e.message; document.getElementById('lp').value = ''; });
   };
 }
+// opening the app: the newest list, the lists of the order screen and the orders that open at once are asked at the same time
+function openAll(ok, bad) {
+  var chg = S.chg, ref = null, rdy = null, left = 2, listed = false;
+  bgBusy = true; NEED.ref = NEED.orders = false;
+  function put() {   // these wait for the list, so nothing older is mixed with it
+    if (!listed) return;
+    if (ref) { if (chg !== S.chg) need('ref'); else setRef(ref); ref = null; }
+    if (rdy) { if (chg !== S.chg) need('orders'); else { READY = rdy; NEED.orders = false; } rdy = null; }
+    if (!left) { left = -1; bgBusy = false; }
+  }
+  google.script.run.withSuccessHandler(function (d) { ok(d); listed = true; put(); })
+    .withFailureHandler(function (e) { bad(e); if (D) { listed = true; put(); } else bgBusy = false; }).viewPoll();
+  google.script.run.withSuccessHandler(function (r) { left--; ref = r; put(); }).withFailureHandler(function () { left--; need('ref'); put(); }).appRef();
+  google.script.run.withSuccessHandler(function (o) { left--; rdy = o || {}; put(); }).withFailureHandler(function () { left--; need('orders'); put(); }).appOrders();
+}
+function fetchAll() {
+  var chg = S.chg, id = ++S.pn;
+  S.polling = true;
+  openAll(function (d) {
+    if (id === S.pn) S.polling = false;
+    if (d.later) need('tidy');
+    if (chg !== S.chg || id < S.pOk) { S.old = false; jobNext(); return; }
+    S.pOk = id;
+    if (S.old) { S.old = false; if (d.cur !== D.cur && S.b === D.cur) S.b = 0; }
+    apply(d, true); jobNext();
+  }, function () {
+    if (id === S.pn) S.polling = false;
+    S.old = false; liveTxt(); toast('No connection. This is the last list this phone had. Check the internet.', true);
+    document.querySelector('#live .dot').className = 'dot off';
+    jobNext();
+  });
+}
 function start() {
   if (!pass()) { showLogin(''); return; }
+  if (!JOBS.length) jobsLoad();
   var out = document.getElementById('out'), sv = kept();
   if (sv) {   // the last list shows at once; the new one is on its way
     S.old = true; S.okAt = sv.d.at || 0;
     if (sv.r) { R = sv.r; W = R.forms; }
-    load(sv.d); draw(); liveTxt(); poll(true); getWaiting(); return;
+    load(sv.d); draw(); liveTxt(); fetchAll(); return;
   }
-  out.innerHTML = '<div class="sum">Loading orders...</div>';
-  google.script.run.withSuccessHandler(function (d) { S.okAt = Date.now(); load(d); draw(); getWaiting(); })
-    .withFailureHandler(function (e) {
+  out.innerHTML = '<div class="sum"><i class="spin"></i> Loading orders...</div>';
+  openAll(function (d) { S.okAt = Date.now(); load(d); if (d.later) need('tidy'); draw(); jobNext(); }, function (e) {
       out.innerHTML = '<div class="res err">' + esc(e.message) + '</div><button class="ed" id="again">Try again</button>';
       document.getElementById('again').onclick = start;
-    }).viewPoll();
+    });
 }
 start();
 </script>
