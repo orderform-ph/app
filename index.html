@@ -77,6 +77,8 @@ td.pre{white-space:pre-wrap}
 .bulk.hide{display:none}
 .bulk select{flex:1;min-width:150px;padding:9px;border-radius:6px;border:0;min-height:42px}
 .bulk button{padding:10px 14px;border:0;border-radius:6px;font-size:15px;font-weight:bold;min-height:42px}
+.bulk .row{display:flex;gap:8px;align-items:center;width:100%}.bulk .row b{flex:1}.bulk .row .go{min-width:112px}
+@media(min-width:900px){.bulk .row{width:auto;flex:1}.bulk .row:first-child{flex:none}}
 .bulk .go{background:#69f0ae;color:#1b5e20}.bulk .x{background:#9575cd;color:#fff}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;max-width:92%;background:#263238;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:pre-wrap}
 .toast.err{background:#b71c1c}
@@ -172,7 +174,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '12.0';
+var APP_V = '12.1';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
@@ -330,7 +332,7 @@ function sheetTable(list) {
 function orderList(list) {
   if (!list.length) return '<div class="sum">No orders.</div>';
   var all = list.every(function (o) { return S.sel[o.no]; });
-  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' (to change the status of many orders at once, all their items)</label>' +
+  return '<label class="selall"><input type="checkbox" id="selall"' + (all ? ' checked' : '') + '> Select all ' + list.length + ' (to change the status or the batch of many orders at once)</label>' +
     (wide() ? sheetTable(list) : list.map(card).join(''));
 }
 function resBox() {
@@ -505,12 +507,34 @@ function getProfit() {
 
 function bulkBar() {
   var nos = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }), el = document.getElementById('bulk');
-  if (!nos.length) { el.className = 'bulk hide'; el.innerHTML = ''; return; }
-  var keep = document.getElementById('bst'), cur = keep ? keep.value : '';
+  if (!nos.length) { el.className = 'bulk hide'; el.innerHTML = ''; BHTML = ''; document.getElementById('out').style.paddingBottom = ''; return; }
+  var h = '<div class="row"><b>' + nos.length + ' selected</b><button class="x" id="bx">Cancel</button></div>' +
+    '<div class="row"><select id="bst" aria-label="New status"><option value="">New status...</option>' +
+    D.st.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select><button class="go" id="bgo">Change all</button></div>' +
+    '<div class="row"><select id="bba" aria-label="Move to batch"><option value="">Move to batch...</option>' +
+    toBatches(nos).map(function (b) { return '<option value="' + b + '">' + bName(b) + '</option>'; }).join('') + '</select><button class="go" id="bmv">Move all</button></div>';
   el.className = 'bulk';
-  el.innerHTML = '<b>' + nos.length + ' selected</b><select id="bst"><option value="">Pick the new status...</option>' +
-    D.st.map(function (s) { return '<option' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
-    '<button class="go" id="bgo">Change all</button><button class="x" id="bx">Cancel</button>';
+  if (h !== BHTML) {   // the same bar is left alone: a list that is open on the phone does not close
+    var a = document.getElementById('bst'), b = document.getElementById('bba'), av = a ? a.value : '', bv = b ? b.value : '';
+    el.innerHTML = BHTML = h;
+    document.getElementById('bst').value = av;
+    b = document.getElementById('bba'); b.value = bv; if (b.selectedIndex < 0) b.value = '';
+  }
+  document.getElementById('out').style.paddingBottom = el.offsetHeight + 'px';
+}
+var BHTML = '';
+// the batches the picked orders can move to: the next 4 first, then the others, then the SEA CARGO BOXES
+function toBatches(nos) {
+  var from = nos.map(function (no) { return (byNo(Number(no)) || {}).b; }), nums = from.filter(function (b) { return typeof b === 'number' && b >= D.from; });
+  var ok = BS.filter(function (b) { return fromOk(b) && !isSea(b); }), sea = BS.filter(isSea).map(bN);
+  var base = nums.length ? Math.min.apply(null, nums) : ok.length ? Math.max.apply(null, ok) : D.from, k, l = [];
+  for (k = 1; k <= 4; k++) if (ok.indexOf(base + k) < 0) ok.push(base + k);
+  if (ok.indexOf(base) < 0) ok.push(base);
+  ok.sort(function (a, b) { return a - b; });
+  l = ok.filter(function (b) { return b > base; }).concat(ok.filter(function (b) { return b <= base; }).reverse());
+  sea.push(sea.length ? Math.max.apply(null, sea) + 1 : 1);
+  l = l.concat(sea.sort(function (a, b) { return b - a; }).map(function (x) { return 'SEA ' + x; }));
+  return l.filter(function (b) { return !from.every(function (f) { return f === b; }); });
 }
 
 // ---------- saving status / receipt / tracking ----------
@@ -531,6 +555,7 @@ function save(changes) {
       o.items.forEach(function (x) { if (x[5] === c.r) x[4] = c.v; });
       o.st = o.st0 = D.st[Math.min.apply(null, o.items.map(function (x) { return Math.max(D.st.indexOf(x[4]), 0); }))];
     }
+    else if (c.f === 'ba') o.b = pB(c.v);
     else o[c.f] = c.v; } });
   SQ = SQ.concat(changes);
   changed(); S.pending = null;
@@ -1082,6 +1107,20 @@ document.getElementById('bulk').addEventListener('click', function (e) {
     var nos = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }).map(Number);
     S.sel = {};
     save(nos.map(function (no) { return { no: no, f: 'st', v: v }; }));
+    draw();
+  }
+  if (e.target.id === 'bmv') {
+    var to = document.getElementById('bba').value;
+    if (!to) { toast('Pick the batch first.', true); return; }
+    var os = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }).map(function (k) { return byNo(Number(k)); }).filter(Boolean);
+    var old = os.filter(function (o) { return !fromOk(o.b); });
+    if (old.length) { toast('NOT MOVED. Order ' + old.map(function (o) { return '#' + o.no; }).join(', ') + ' is from an old batch. Untick it, then try again.', true); return; }
+    os = os.filter(function (o) { return String(o.b) !== to; });
+    if (!os.length) { toast('Already in ' + bName(pB(to)) + '.', true); return; }
+    if (!confirm('Move ' + os.length + ' order' + (os.length === 1 ? '' : 's') + ' to ' + bName(pB(to)) + '?\n\n' +
+      os.slice(0, 12).map(function (o) { return '#' + o.no + ' ' + o.cust; }).join('\n') + (os.length > 12 ? '\n... and ' + (os.length - 12) + ' more' : ''))) return;
+    S.sel = {}; P = null;
+    save(os.map(function (o) { return { no: o.no, f: 'ba', v: to, w: String(o.b) }; }));
     draw();
   }
 });
