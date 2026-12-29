@@ -242,6 +242,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--p);margin:0}
 .mi{padding-right:34px}
 .itr select,td select,.f select,.g select,.ln select,.itl select{background-image:var(--ch);background-repeat:no-repeat;background-position:right 10px center}
 .sheet td select{padding-right:26px}
+.bkt{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+@media(min-width:700px){.bkt{grid-template-columns:1fr 1fr 1fr}}
+.bkt div{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(40,20,90,.08)}
+.bkt b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.bkt small{display:block;color:var(--mu);font-size:14px}.bkt small:first-child{font-weight:600;color:var(--ink);font-size:15px}.bkt small.red{color:#c62828}
+.bkt .bksum{background:var(--p);display:flex;justify-content:space-between;align-items:center}.bkt .bksum b,.bkt .bksum small:first-child{color:#fff}
+.bkb{display:flex;gap:8px;margin-bottom:12px}.bkb .b2{flex:1;padding:0 4px}
+.bkp{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.bkp td,.bkp th{padding:8px 4px;border:0;border-bottom:1px solid var(--ln);background:none}.bkp th{text-align:right;color:var(--mu);font-weight:normal;position:static}.bkp th:first-child{text-align:left}.bkp .bkall td{border-bottom:0;font-weight:bold}
+.bkl{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);overflow-wrap:anywhere}.bkl small{display:block;color:var(--mu);font-size:13px}.bkl>b{font-variant-numeric:tabular-nums}
+.bkl button{width:36px;height:40px;border:0;background:none;color:#c62828;font-size:24px;padding:0}
 </style>
 </head>
 <body>
@@ -257,14 +266,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--p);margin:0}
 <div id="login"></div>
 <script>
 // ---------- talking to the script (no order data and no secret is in this page) ----------
-var APP_V = '13.0';
+var APP_V = '14.0';
 var API = "https://script.google.com/macros/s/AKfycbzsVfvDz67UjSG908OUWXsWKE3QXIE9YEGLedsvB06rHALwrOiHXClF51kgKj_cixUQZg/exec";
 var TEST = /[?&]t=1(&|$)/.test(location.search);
 var TK = 'odph-app-pass';
 function pass() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
 function setPass(v) { try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch (e) {} }
 function newRid() { var a = new Uint8Array(12), s = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
-var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5, appFixIg: 5 };   // the script does these only once, also when they are sent again
+var TRIES = { login: 1, viewPoll: 1, appSave: 5, appDelete: 5, appSendCopy: 5, appFixIg: 5, appBankSave: 5 };   // the script does these only once, also when they are sent again
 function whenVisible(ms, then) {
   setTimeout(function () {
     if (!document.hidden) { then(); return; }
@@ -297,7 +306,7 @@ var google = { script: { get run() {
   var ok = function () {}, fail = function () {}, me = {
     withSuccessHandler: function (f) { ok = f; return me; }, withFailureHandler: function (f) { fail = f; return me; }
   };
-  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appOrders', 'appTidy', 'appSave', 'appDelete', 'appProfit', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
+  ['viewPoll', 'viewSave', 'appRef', 'appOrder', 'appOrders', 'appTidy', 'appSave', 'appDelete', 'appProfit', 'appBank', 'appBankSave', 'appShipActual', 'appForms', 'appSendCopy', 'appFixIg', 'appRates', 'appPrint', 'logout'].forEach(function (fn) {
     me[fn] = function () { send(fn, [].slice.call(arguments), ok, fail); };
   });
   return me;
@@ -433,7 +442,8 @@ var NAV = [
   ['new', 'New order', '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],
   ['shop', 'Shopping', '<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>'],
   ['menu', 'More', '<path d="M4 7h16M4 12h16M4 17h16"/>']];
-var MENU = [['owe', 'Who owes', 'Orders that are not fully paid'], ['profit', 'Profit', 'Profit of each order, and the real shipping cost'],
+var MENU = [['owe', 'Who owes', 'Orders that are not fully paid'], ['bank', 'Bank balances', 'BDO and BPI, and the payments per batch'],
+  ['profit', 'Profit', 'Profit of each order, and the real shipping cost'],
   ['all', 'All batches', 'Totals of every batch'], ['copies', 'Instagram copies', 'Fix a wrong username, or send the order form copy again'], ['more', 'Settings', 'Tax, forex, print, sign out']];
 function shopCards(rows) {
   var h = '', was = null;
@@ -517,6 +527,8 @@ function draw1() {
     out.innerHTML = h + moreHtml();
   } else if (S.v === 'profit') {
     out.innerHTML = h + profitHtml();
+  } else if (S.v === 'bank') {
+    out.innerHTML = h + bankHtml();
   } else {
     var by = {};
     O.forEach(function (o) {
@@ -601,8 +613,90 @@ function profitHtml() {
   });
   return h + '</div>';
 }
+// ---------- BANK BALANCES ----------
+var K = null, KB = false, KF = null;   // the numbers, being loaded, the form that is open
+var BWHAT = { 'in': '+ Money in', out: '- Money out', set: 'Set balance' };
+function today() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function getBank() {
+  if (KB) return;
+  var chg = S.chg; KB = true;
+  google.script.run.withSuccessHandler(function (r) { KB = false; K = r; if (chg !== S.chg) K.old = true; bankDraw(); })
+    .withFailureHandler(function (e) { KB = false; if (S.v === 'bank') toast('Bank balances did not load: ' + (e && e.message ? e.message : e), true); }).appBank();
+}
+function bankDraw() { if (S.v === 'bank' && !S.q && !editing()) draw(); }
+function dayTxt(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m[2] - 1] + ' ' + Number(m[3]) : (s || ''); }
+function bankForm() {
+  if (!KF) return '<div class="bkb"><button class="b2" data-bk="in">+ Money in</button><button class="b2" data-bk="out">&minus; Money out</button><button class="b2" data-bk="set">Set balance</button></div>';
+  var f = KF, t = { 'in': 'Money in (not from an order)', out: 'Money out (example: Wise transfer)', set: 'Set the real balance' }[f.what];
+  return '<div class="sec"><h3>' + t + '</h3>' +
+    (f.what === 'set' ? '<div class="mute" style="margin-bottom:10px">Type what the bank app shows now. All payments already typed here are counted as inside it. The app adds and subtracts from there.</div>' : '') +
+    '<div class="g"><div><label>Bank</label><select data-kf="bank"><option value="">choose...</option>' + ['BDO', 'BPI'].map(function (b) { return '<option' + (f.bank === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Amount ' + PESO + '</label><input data-kf="amt" inputmode="decimal" autocomplete="off" value="' + esc(f.amt) + '"></div>' +
+    '<div><label>Date</label><input data-kf="date" type="date" value="' + esc(f.date) + '"></div>' +
+    '<div><label>Note</label><input data-kf="note" autocomplete="off" maxlength="200" value="' + esc(f.note) + '"></div></div>' +
+    '<div class="emsg" id="bkmsg"' + (f.msg ? '' : ' style="display:none"') + '>' + esc(f.msg || '') + '</div>' +
+    '<div class="ac"><button class="b2" data-bk="cancel">Cancel</button><button class="ed" data-bk="save"' + (f.run ? ' disabled' : '') + '>' + (f.run ? 'Saving...' : 'Save') + '</button></div></div>';
+}
+function bankHtml() {
+  if (!K || K.old) getBank();
+  if (!K) return '<div class="sum"><i class="spin"></i> Loading bank balances...</div>';
+  var h = K.old ? '<div class="job"><i class="spin"></i><span>Getting the newest numbers...</span></div>' : '', all = 0, miss = false;
+  h += '<div class="bkt">' + K.banks.map(function (b) {
+    if (b.bal === null) { miss = true; return '<div><small>' + b.b + '</small><b class="mute">not set</b><small>Tap Set balance below.</small></div>'; }
+    all += b.bal;
+    return '<div><small>' + b.b + '</small><b' + (b.bal < 0 ? ' class="red"' : '') + '>' + peso(b.bal, 1) + '</b><small>Start ' + peso(b.start, 1) + (b.day ? ' (' + dayTxt(b.day) + ')' : '') + '</small>' +
+      '<small>Payments ' + (b.pays < 0 ? '' : '+') + peso(b.pays, 1) + '</small>' + (b.inn ? '<small>Money in +' + peso(b.inn, 1) + '</small>' : '') + (b.out ? '<small>Money out ' + peso(-b.out, 1) + '</small>' : '') +
+      (b.no ? '<small class="red">' + b.no + ' payment' + (b.no === 1 ? '' : 's') + ' not checked in the bank yet: ' + peso(b.noAmt, 1) + '</small>' : '') + '</div>';
+  }).join('') + (miss ? '' : '<div class="bksum"><small>Both banks</small><b>' + peso(r2(all), 1) + '</b></div>') + '</div>' + bankForm();
+  // payments of customers per batch
+  var L = K.batches.filter(function (x) { return x[0] !== null; }).sort(function (a, b) { return cmpB(a[0], b[0]); }), now = L.filter(function (x) { return fromOk(x[0]); }), old = [0, 0, 0, 0], T = [0, 0, 0, 0];
+  K.batches.forEach(function (x) { for (var i = 1; i < 4; i++) { T[i] += x[i]; if (x[0] === null || !fromOk(x[0])) old[i] += x[i]; } });
+  function tr(n, x, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + n + '</td><td class="n">' + n0(x[1]) + '</td><td class="n">' + n0(x[2]) + '</td><td class="n">' + n0(x[3]) + '</td><td class="n"><b>' + n0(x[1] + x[2] + x[3]) + '</b></td></tr>'; }
+  h += '<div class="sec"><h3>Customer payments per batch (' + PESO + ')</h3><table class="bkp"><tr><th>Batch</th><th>BDO</th><th>BPI</th><th>Other</th><th>Total</th></tr>' +
+    now.map(function (x) { return tr(esc(String(x[0])), x); }).join('') + (old[1] + old[2] + old[3] ? tr('Before ' + D.from, old) : '') + tr('All', T, 'bkall') + '</table><div class="mute" style="margin-top:6px">Other = Paypal, CIBC, or two banks together.</div></div>';
+  h += '<div class="sec"><h3>Money in and out</h3>' + (K.lines.length ? K.lines.map(function (x) {
+    return '<div class="bkl"><span><b>' + x[2] + '</b> ' + esc(x[3] === 'Balance' ? 'Balance set' : x[3]) + '<small>' + dayTxt(x[1]) + (x[5] ? ' &middot; ' + esc(x[5]) : '') + '</small></span><b class="' + (x[3] === 'Money out' ? 'red' : x[3] === 'Money in' ? 'grn' : '') + '">' + (x[3] === 'Money in' ? '+' : '') + peso(x[3] === 'Money out' ? -x[4] : x[4], 1) + '</b>' +
+      (x[0] ? '<button data-bkdel="' + esc(x[0]) + '" aria-label="Delete this line">&times;</button>' : '<i></i>') + '</div>';
+  }).join('') : '<div class="mute">Nothing yet.</div>') + '</div>';
+  h += '<div class="sec"><h3>Latest customer payments</h3>' + K.last.map(function (x) {
+    return '<div class="bkl"><span><b>' + esc(x[3] || 'no bank') + '</b> ' + esc(x[2]) + '<small>' + dayTxt(x[0]) + ' &middot; #' + esc(String(x[1])) + (x[5] ? '' : ' &middot; <span class="red">not checked in the bank yet</span>') + '</small></span><b>' + peso(x[4], 1) + '</b><i></i></div>';
+  }).join('') + '</div>';
+  return h;
+}
+function bankSave() {
+  var f = KF; if (!f || f.run) return;
+  var a = num(String(f.amt).replace(/[\u20b1\s]/g, '')), bad = !f.bank ? 'Pick the bank.' : a === '' || isNaN(a) || (f.what !== 'set' && !(a > 0)) ? 'Type the amount in pesos, numbers only, like 5000.' : '';
+  if (bad) { f.msg = bad; draw(); return; }
+  if (f.what === 'set' && JOBS.length) { f.msg = 'An order is still being saved. Wait until it says SAVED, then try again.'; draw(); return; }
+  var p = { what: f.what, bank: f.bank, amt: a, date: f.date, note: f.note }, pj = JSON.stringify(p);
+  if (f.what === 'set' && !confirm('Set ' + f.bank + ' to ' + peso(a, 1) + '?')) return;
+  if (f.pj !== pj) { f.pj = pj; f.rid = newRid(); }   // the same thing sent again is saved only once
+  f.run = true; f.msg = ''; draw();
+  bankSend(p, f.rid, function (r) { f.run = false; if (r.ok) { if (KF === f) KF = null; } else f.msg = r.msg; }, function (m) { f.run = false; f.msg = 'NOT SURE IT IS SAVED. ' + m + ' Tap Save again: it is saved only once.'; });
+}
+function bankSend(p, rid, ok, bad) {
+  google.script.run.withSuccessHandler(function (r) { ok(r); if (r.bank) K = r.bank; toast(r.msg, !r.ok); if (S.v === 'bank' && !S.q) draw(); })
+    .withFailureHandler(function (e) { bad(e && e.message ? e.message : String(e)); K && (K.old = true); if (S.v === 'bank' && !S.q) draw(); }).appBankSave(p, { rid: rid });
+}
+document.getElementById('out').addEventListener('input', function (e) { var k = e.target.getAttribute('data-kf'); if (k && KF) KF[k] = e.target.value; });
+document.getElementById('out').addEventListener('change', function (e) { var k = e.target.getAttribute('data-kf'); if (k && KF) KF[k] = e.target.value; });
+document.getElementById('out').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-bk]'), d = e.target.closest('[data-bkdel]');
+  if (b) {
+    var w = b.getAttribute('data-bk');
+    if (w === 'save') { bankSave(); return; }
+    if (w === 'cancel') { if (KF && KF.run) return; KF = null; draw(); return; }
+    KF = { what: w, bank: '', amt: '', date: today(), note: '' }; draw(); return;
+  }
+  if (d && !d.disabled) {
+    var id = d.getAttribute('data-bkdel'), x = K.lines.filter(function (l) { return l[0] === id; })[0];
+    if (!x || !confirm('Delete this line?\n\n' + x[2] + ' ' + x[3] + ' ' + peso(x[4], 1) + (x[5] ? ' (' + x[5] + ')' : ''))) return;
+    d.disabled = true; toast('Deleting...');
+    bankSend({ what: 'del', id: id }, newRid(), function () {}, function (m) { toast('NOT SURE IT IS DELETED. ' + m, true); });
+  }
+});
 var PB = false;
-function dropProfit() { if (P) P.old = true; }   // the numbers changed: shown until the new ones are here
+function dropProfit() { if (P) P.old = true; if (K) K.old = true; }   // the numbers changed: shown until the new ones are here
 function getProfit() {
   if (PB) return;
   var chg = S.chg; PB = true;
@@ -1269,6 +1363,8 @@ function go(v) {
   draw(); window.scrollTo(0, 0);
   if (v === 'menu' && (!P || P.old)) getProfit();   // ready before it is tapped
   if (v === 'profit') getProfit();
+  if (v === 'bank') getBank();
+  if (v === 'menu' && !K) getBank();
   if (v === 'wait') getWaiting();
   if (v === 'copies') getCopies();
   if (v === 'more') getWaiting();
